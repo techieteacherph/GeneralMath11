@@ -19,7 +19,7 @@ It runs in any modern browser, installs like an app on **iPhone, iPad and Androi
 | Weekly 5-item check-up (one attempt per lesson) | Download **results** and **class progress** as CSV |
 | XP, levels and a nickname-only leaderboard | Attach slides, PDFs and videos to each lesson |
 | Slides, handouts and videos under *View Notes* | Everything stays under your control – no accounts or servers to maintain |
-| Works offline; installs to the Home Screen | |
+| Works offline; installs to the Home Screen, with an illustrated intro guide on phones and tablets | |
 
 ## Quick start
 

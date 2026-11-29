@@ -152,7 +152,7 @@ The learner's individual answers are **not** sent. Results wait in a queue on th
 - `manifest.webmanifest` defines the name *Explain Explore – Math @11* (short name *Math @11*), standalone display, any orientation and the icons. The maskable icon has extra margin so Android can crop it into a circle or rounded square.
 - `index.html` contains the iOS tags (`apple-mobile-web-app-*`, `apple-touch-icon`) and `viewport-fit=cover` with safe-area padding for notches and landscape.
 - `sw.js` caches the core files when installed. For every same-site request it **tries the network first and falls back to the cache**, so new deployments reach users on their next online visit. It never touches requests to Google or YouTube.
-- Android shows an **Install** banner; iOS/iPad shows an **Add to Home Screen** hint. Both can be dismissed ("Not now").
+- **Intro install guide:** on touch devices (phones and tablets) that have not installed the app, a pop-up shows a 4-step illustrated guide with tabs for *iPhone / iPad* and *Android* (it opens on the tab for the device in use). Buttons: **Got it** (hides it for this visit), **Don't show again** (hides it for good on that device) and, on Android when the browser allows it, **Install now**. It never appears inside the installed app, and learners can reopen it from **How to install the app** in the footer. It also warns learners who opened the link inside Facebook or Messenger to open it in Safari or Chrome first. The code is the block `Install guide` at the end of the script in `index.html`.
 - To force every device to refresh the cache after a big change, change the `V` value at the top of `sw.js` (for example `mvts-g11-v3`) and commit.
 
 ## 10. Data stored on the device
@@ -191,7 +191,7 @@ Possible improvements: hash the codes in `roster.json`, protect the Apps Script 
 |---|---|
 | Logo shows only the alt text | `logo.png` is not in the repository root. Upload it there (or in `icons/`). Reload twice to refresh the cache. |
 | Old version still appears | Reload twice, or change `V` in `sw.js` and commit. |
-| No Install banner on Android | The page must be on https and not already installed. Use the browser menu → Install app. |
+| No *Install now* button on Android | The page must be on https and not already installed. Use the browser menu → Install app. |
 | iPhone has no Install button | Use Safari → Share → Add to Home Screen (Chrome on iOS cannot install). |
 | "Code not found" | Roster not loaded on that device. Export `roster.json` to GitHub, or check the spelling and section. |
 | Roster upload says "Type the section first" | Fill in the Section box before choosing the file. |
