@@ -1,7 +1,7 @@
 # Explain Explore – Math @11
 
 **Grade 11 General Mathematics Lab** · Molave Vocational Technical School (MVTS)
-Teacher: Neljohn C. Parojinog · *Explain Explore with Mr. John*
+techieTeacher: Neljohn *Explain Explore with Mr. John*
 
 A free, installable web app for Grade 11 General Mathematics. Learners practise unlimited, freshly generated problems for every week of the DepEd Budget of Work, take a once-per-lesson check-up, earn XP and join a nickname-only leaderboard. Teachers manage rosters, lessons, videos and results from a simple Admin panel.
 
@@ -13,7 +13,7 @@ It runs in any modern browser, installs like an app on **iPhone, iPad and Androi
 
 | For learners | For teachers |
 |---|---|
-| Sign in with a **Student Code** (e.g. `01ASSH4ADLAON`) | Upload **one roster CSV per section** |
+| Sign in with a **Student Code** (e.g. `01ASSH4LASTNAME`) | Upload **one roster CSV per section** |
 | Unlimited practice problems, generated fresh each time | Sync lessons, questions and videos from a **Google Sheet** |
 | Quick-reference formulas and worked solutions | Results are sent automatically to a **Google Drive** folder |
 | Weekly 5-item check-up (one attempt per lesson) | Download **results** and **class progress** as CSV |
@@ -68,4 +68,4 @@ Full steps, configuration and troubleshooting are in [docs/DOCUMENTATION.md](doc
 ## Credits and rights
 
 Competencies follow the DepEd Grade 11 General Mathematics Budget of Work. DepEd and school marks belong to their owners.
-© 2026 Neljohn C. Parojinog (Explain Explore with Mr. John). All rights reserved unless stated otherwise.
+© 2026 #techieTEACHER Neljohn (Explain Explore with Mr. John). All rights reserved unless stated otherwise.
