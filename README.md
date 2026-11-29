@@ -1,4 +1,4 @@
-# Explain Explore – Math @11
+# Explain Explore – Math @11 EXP^2
 
 **Grade 11 General Mathematics Lab** · Molave Vocational Technical School (MVTS)
 techieTeacher: Neljohn *Explain Explore with Mr. John*
