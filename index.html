@@ -339,7 +339,7 @@ function drive(){return`<p class="small muted">Last sync: ${E(lastSync)} · ${Ob
 
 /* ---------- Student identity, progress, roster and admin ---------- */
 
-/* ---------- Student Code: 01ASSH4ADLAON = class no. + section + last name ---------- */
+/* ---------- Student Code: 01ASSH4LASTNAME = class no. + section + last name ---------- */
 const NC=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,''),
 mkCode=(no,sec,ln)=>String(no).padStart(2,'0')+NC(sec)+NC(ln);
 function parseRoster(txt,secIn){const sec=NC(secIn),rows=parseCSV(txt).filter(r=>r.some(c=>(c||'').trim()));if(!rows.length)return[];
@@ -363,7 +363,7 @@ function admin(){if(!tOpen)return`<div class="panel"><h3>Teacher access</h3><lab
 const un=recs.filter(r=>!r.sent).length,secs=[...new Set(roster.map(x=>x.sec))].sort().filter(x=>isSuper()||!(tUser&&tUser.secs.length)||tUser.secs.includes(x));return`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Teacher tools <span class="mbadge">${E(tUser?tUser.name||tUser.role:"")} · ${tUser?tUser.role:""}</span></h3><button class="s" data-a="lockadm">Lock</button></div>
 <div class="grid" style="margin:12px 0"><div class="tile"><b>${roster.length}</b>Students</div><div class="tile"><b>${recs.length}</b>Check-ups on this device</div><div class="tile"><b>${un}</b>Waiting to send</div></div>
 <p><button class="p" data-a="pull">Sync lessons</button><button class="s" data-a="push">Send results</button><button class="s" data-a="csv">Results CSV</button><button class="s" data-a="rexp">Class progress CSV</button></p><span class="fb" id="msg"></span>
-<details><summary><b>Class rosters (${secs.length} section${secs.length===1?'':'s'})</b></summary><p class="small muted">Upload one CSV per section. Columns: No., Gender, Last Name, First Name (a header row is fine). Student Code = No. + section + last name, e.g. 01ASSH4ADLAON. Uploading a section again replaces it.</p>
+<details><summary><b>Class rosters (${secs.length} section${secs.length===1?'':'s'})</b></summary><p class="small muted">Upload one CSV per section. Columns: No., Gender, Last Name, First Name (a header row is fine). Student Code = No. + section + last name, e.g. 01ASSH4LASTNAME. Uploading a section again replaces it.</p>
 <label for="rsec">Section</label><input id="rsec" placeholder="e.g., ASSH4" autocomplete="off"><label for="imp">Roster CSV</label><input id="imp" type="file" accept=".csv,text/csv">
 <p>${secs.map(sc=>`<span class="small"><b>${E(sc)}</b> · ${roster.filter(x=>x.sec===sc).length} <button class="d" data-a="delsec" data-s="${E(sc)}">Remove</button></span> `).join('')||'<span class="small muted">No rosters yet.</span>'}</p>
 <p><button class="s" data-a="rjexp">Export roster.json</button></p><p class="small muted">Put roster.json next to index.html in GitHub so learners' phones can check their codes. It holds only section, number and last name.</p>
