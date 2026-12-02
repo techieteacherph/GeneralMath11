@@ -75,7 +75,7 @@ body.has-pb{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 <main class="wrap" id="app"></main>
 <footer>Molave Vocational Technical School · Owner: Sir Neljohn #techieTeacher explainexplore · Competencies follow the DepEd Grade 11 General Mathematics Budget of Work (updated April 8, 2026)<br><a href="privacy.html">Privacy Notice</a> · <a href="terms.html">Terms and Conditions</a><span> · <a href="#" id="howinst">How to install the app</a></span></footer>
 <div id="pbar" class="pbar hidden" role="status"></div>
-<script>
+<>
 const $=s=>document.querySelector(s),LS=localStorage,R=x=>Math.round(x*100)/100;
 const J=(k,d)=>{try{const v=JSON.parse(LS.getItem('mvts11_'+k));return v==null?d:v}catch(e){return d}},S=(k,v)=>{try{LS.setItem('mvts11_'+k,JSON.stringify(v))}catch(e){msg('Storage full or blocked.')}};
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -262,8 +262,8 @@ const un=recs.filter(r=>!r.sent).length;return`<div class="panel"><h2>Teacher da
 <button class="p" data-a="csv">Download CSV</button><button class="s" data-a="push">Upload queued results</button><button class="s no-print" data-a="print">Print</button><span class="fb" id="msg"></span></div>`}
 const SCRIPT=`// MVTS@11 EXP^2 | Google Apps Script web app
 // Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
-var FOLDER_ID = '${cfg.folder}';             // results folder
-var TEACHERS_SHEET_ID = '${cfg.tsheet}';     // teachers sheet (name, code, role, sections, active)
+var FOLDER_ID = 'https://drive.google.com/drive/folders/1Fqml4cyfqU536CeYmb9nkW-pFx_84E5V?usp=sharing';             // results folder
+var TEACHERS_SHEET_ID = 'Https://script.google.com/macros/s/AKfycbzkQubHDD1z3lhWjJwSuxxQUIji3WTFYyXYgToqyP1QPvYc2Vp0ZEXF8E4Qcc2mUrTfzg/exec';     // teachers sheet (name, code, role, sections, active)
 
 function norm_(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function hex_(c){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,c,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join(''); }
