@@ -1,7 +1,7 @@
 # Data Privacy Notice
 
-**Explain Explore – Math @11 (Grade 11 General Mathematics EXP^2)**
-Molave Vocational Technical School · Teacher: Sir Neljohn
+**MVTS@11 EXP^2 (Grade 11 General Mathematics Lab)**
+Molave Vocational Technical School · Sir Neljohn #techieTeacher explainexplore
 Last updated: November 26, 2026
 
 This notice explains what personal information the app collects, why, where it goes, how long it is kept and what your rights are. It is written to follow the **Data Privacy Act of 2012 (Republic Act No. 10173)** and its Implementing Rules and Regulations, and applicable DepEd policies. Learners are minors, so parents and guardians are encouraged to read it too.
@@ -10,8 +10,8 @@ This notice explains what personal information the app collects, why, where it g
 
 | Role | Contact |
 |---|---|
-| Personal Information Controller / Teacher handling the student i.e. learner of the present class | Molave Vocational Technical School · 303797@deped.gov.ph |
-| School Data Protection Officer | MATH Teacher |
+| Personal Information Controller / Teacher | Sir Neljohn #techieTeacher explainexplore, Molave Vocational Technical School · [email address] |
+| School Data Protection Officer | [name] · [email address] |
 
 ## 2. What we collect
 
@@ -21,12 +21,12 @@ This notice explains what personal information the app collects, why, where it g
 | **Name** as shown in the app: first and last name from the teacher's roster, or last name only on devices that use the public roster file | Teacher's roster | To show the learner's name and label results |
 | **Section** and **class number** | Teacher's roster | To group learners by class |
 | **Gender** (if included in the roster file) | Teacher's roster | Roster records and progress exports. Not shown to learners and not published. |
-| **Nickname** (optional) | Chosen by the learner | To appear on the leaderboard instead of a real name |
+| **Nickname** (optional) | Chosen by the learner | To appear on the leaderboard instead of a real name. Your Student Code is private and is never shown to other learners |
 | **Practice progress, XP and level** | Learner's activity | To show progress and motivate learners |
-| **Check-up results** (lesson, score out of 5, date and time) | Learner's activity | So the teacher can see learning progress |
-| Check-up **answers** | Learner's activity | Kept **only on the learner's device**; not sent to the teacher's Drive |
+| **Check-up results** (lesson or test, lesson type Packet or Full, score out of 5, 10, 50 or 60, date and time) | Learner's activity | So the teacher can see learning progress |
+| Check-up **answers** and multiple-choice choices | Learner's activity | Kept **only on the learner's device**; not sent to the teacher's Drive |
 
-We do **not** collect addresses, phone numbers, email addresses, photos, location, government ID numbers, health or financial information, and we do not use advertising or analytics tools.
+**Teachers** (name, role, sections and a hashed sign-in code) are listed in a Google Sheet kept by the owner. We do **not** collect addresses, phone numbers, email addresses, photos, location, government ID numbers, health or financial information, and we do not use advertising or analytics tools.
 
 ## 3. Why we use it
 
@@ -82,7 +82,7 @@ The school may keep a score summary in its regular class records under its own p
 - Data is minimal and mostly stays on the learner's device.
 - The website is delivered over HTTPS.
 - Result files go to a private Drive folder.
-- The teacher's Admin panel is protected by an access code. This code is a basic lock and **not** strong security (see the technical documentation, *Known limitations*), so please do not share it and lock the panel after use.
+- The teacher's Admin panel needs a personal teacher code. Codes are kept in a Google Sheet controlled by the owner and are stored as one-way hashes where possible. Teachers must not share their codes and should lock the panel after use.
 - Teachers should keep their Google and GitHub accounts secured with strong passwords and two-step verification.
 
 No system is perfectly secure. If a personal data breach affecting learners occurs, the school will respond and notify affected persons and the National Privacy Commission as required by law.
@@ -114,4 +114,4 @@ We may update this notice when the app changes. The "Last updated" date will cha
 
 ## 11. Contact
 
-Questions or requests: 303797@deped.gov.ph · Molave Vocational Technical School, Molave Zaamboanga del sur.
+Questions or requests: [email address] · [phone or office] · Molave Vocational Technical School, [address].

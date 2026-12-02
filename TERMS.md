@@ -1,7 +1,7 @@
 # Terms and Conditions
 
-**Explain Explore – Math @11 (Grade 11 General Mathematics Lab)**
-Molave Vocational Technical School · Teacher: Neljohn
+**MVTS@11 EXP^2 (Grade 11 General Mathematics Lab)**
+Molave Vocational Technical School · Sir Neljohn #techieTeacher explainexplore
 Last updated: November 26, 2026
 
 Please read these terms before using the app. By signing in or continuing to use it, you agree to them. If you are a minor, a parent or guardian should read them with you.
@@ -16,7 +16,7 @@ The app is for learners enrolled in the class and for the teacher and school sta
 
 ## 3. Your Student Code
 
-- Your Student Code identifies you. Use **only your own code**. Get the code from your teacher
+- Your Student Code identifies you. Use **only your own code**.
 - Do not use another learner's code, share your device sign-in with someone to take your check-up, or pretend to be someone else.
 - If you think someone used your code, tell your teacher.
 
@@ -26,7 +26,9 @@ You agree **not** to:
 
 - cheat, share check-up answers or help another learner cheat;
 - change, delete or fake data stored on a device or sent to the teacher, or try to bypass the once-per-lesson check-up limit;
-- try to open the teacher's Admin panel or guess the access code;
+- try to open the teacher's Admin panel or guess a teacher code;
+- look up, copy or share test or exam answers, or take a test or exam for someone else;
+- share your Student Code with classmates (use a nickname for the leaderboard);
 - send false results to the results service or interfere with the app, website or related Google Drive/Sheets;
 - use a nickname that is offensive, impersonates others, reveals personal information or is a real name;
 - copy, sell or republish the lessons, questions or logo without permission;
@@ -41,7 +43,7 @@ You agree **not** to:
 
 ## 6. Content and ownership
 
-- The app, its design, practice problems, lesson material and the **Explain Explore – Math @11** logo belong to the teacher (Neljohn / Explain Explore with Mr. John) unless stated otherwise. All rights reserved.
+- The app, its design, practice problems, lesson material and the **MVTS@11 EXP^2** logo belong to the teacher (Sir Neljohn #techieTeacher explainexplore) unless stated otherwise. All rights reserved.
 - DepEd competencies, school names and logos, and third-party videos or documents belong to their owners and are used for educational purposes.
 - You may use the app and its content for your own study. Please do not copy or distribute it beyond that without written permission.
 
@@ -70,4 +72,4 @@ These terms may be updated. The "Last updated" date above shows the current vers
 
 ## 12. Governing law and contact
 
-These terms are governed by the laws of the Republic of the Philippines. Questions: Contact any Math Teacher · Molave Vocational Technical School, 303797@deped.gov.ph.
+These terms are governed by the laws of the Republic of the Philippines. Questions: [email address] · Molave Vocational Technical School, [address].

@@ -1,7 +1,7 @@
-# Explain Explore – Math @11 EXP^2
+# MVTS@11 EXP^2
 
 **Grade 11 General Mathematics Lab** · Molave Vocational Technical School (MVTS)
-techieTeacher: Neljohn *Explain Explore with Mr. John*
+Sir Neljohn #techieTeacher explainexplore · *Explain Explore with Mr. John*
 
 A free, installable web app for Grade 11 General Mathematics. Learners practise unlimited, freshly generated problems for every week of the DepEd Budget of Work, take a once-per-lesson check-up, earn XP and join a nickname-only leaderboard. Teachers manage rosters, lessons, videos and results from a simple Admin panel.
 
@@ -13,11 +13,12 @@ It runs in any modern browser, installs like an app on **iPhone, iPad and Androi
 
 | For learners | For teachers |
 |---|---|
-| Sign in with a **Student Code** (e.g. `01ASSH4LASTNAME`) | Upload **one roster CSV per section** |
+| Sign in with a **Student Code** (e.g. `11ASSHLASTNAME`) | Upload **one roster CSV per section** |
 | Unlimited practice problems, generated fresh each time | Sync lessons, questions and videos from a **Google Sheet** |
 | Quick-reference formulas and worked solutions | Results are sent automatically to a **Google Drive** folder |
-| Weekly 5-item check-up (one attempt per lesson) | Download **results** and **class progress** as CSV |
-| XP, levels and a nickname-only leaderboard | Attach slides, PDFs and videos to each lesson |
+| Weekly check-up, one attempt per lesson: **Packet** (5 items, about 20–30 min) or **Full** (10 items incl. 5 multiple choice, about 50–60 min); Full also has a **Diagnostic Test** and a **Term Exam** | Choose **Packet or Full for each class** and publish it to learners |
+| Clear **answer-format notes** (rounding, decimal places, units) on typed items | Download **results** and **class progress** as CSV |
+| XP, levels and a nickname-only leaderboard with **Top stars**, animated rewards and a progress bar (for example T3W1) | Attach slides, PDFs and videos to each lesson |
 | Slides, handouts and videos under *View Notes* | Everything stays under your control – no accounts or servers to maintain |
 | Works offline; installs to the Home Screen, with an illustrated intro guide on phones and tablets | |
 
@@ -25,7 +26,7 @@ It runs in any modern browser, installs like an app on **iPhone, iPad and Androi
 
 **Learners:** open the school link → type your Student Code → *Continue* → pick a lesson. See the [User Guide](docs/USER_GUIDE.md).
 
-**Teachers:** open the app → **Admin ▾** → enter the access code → upload rosters → *Sync lessons*. See the [User Guide](docs/USER_GUIDE.md#part-2--teachers).
+**Teachers:** open the app → **Admin ▾** → enter your teacher code → upload rosters → *Sync lessons*. The owner (superadmin) adds teachers in **Admin → Teachers**. See the [User Guide](docs/USER_GUIDE.md#part-2--teachers).
 
 ## Repository contents
 
@@ -37,9 +38,10 @@ logo.png                    Logo shown on the learner screen
 icons/                      App icons for iOS, iPad and Android
 privacy.html  terms.html    In-app Privacy Notice and Terms (from the .md files)
 roster.json                 (optional) exported roster so learners' phones can check codes
-templates/                  CSV templates: lessons sheet and class roster
+templates/                  CSV templates: lessons, question bank (Term 2 samples) and class roster
 docs/USER_GUIDE.md          Step-by-step guide for learners and teachers
 docs/DOCUMENTATION.md       Technical documentation and maintenance
+docs/CONTENT_NOTES.md       Notes on the imported Term 2 materials (corrections to check)
 PRIVACY.md  TERMS.md        Data Privacy Notice and Terms and Conditions
 ```
 
@@ -61,11 +63,11 @@ Full steps, configuration and troubleshooting are in [docs/DOCUMENTATION.md](doc
 
 ## Important notes
 
-- The teacher access code is a **convenience lock, not real security** (see *Known limitations* in the technical documentation).
+- Teacher codes live in a Google Sheet kept by the owner (use hashed codes). Test and exam answers sit in the question bank, so supervise the Term Exam (see *Known limitations* in the technical documentation).
 - Learner data is minimal and kept mostly on the learner's own device. Read the [Privacy Notice](PRIVACY.md) before using the app with learners.
 - Replace every `[bracketed placeholder]` in `PRIVACY.md` and `TERMS.md` (contacts, retention period), then regenerate `privacy.html` and `terms.html` or edit them to match.
 
 ## Credits and rights
 
 Competencies follow the DepEd Grade 11 General Mathematics Budget of Work. DepEd and school marks belong to their owners.
-© 2026 #techieTEACHER Neljohn (Explain Explore with Mr. John). All rights reserved unless stated otherwise.
+© 2026 Sir Neljohn #techieTeacher explainexplore. All rights reserved unless stated otherwise.
