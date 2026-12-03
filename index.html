@@ -136,8 +136,8 @@ const L=[
 ].map(a=>({id:a[0]+'-'+a[1],t:a[0],w:a[1],lab:a[2],dom:a[3],title:a[4],g:a[5],tg:a[6]}));
 const NQ=5,TN=['','First Term','Second Term','Third Term'];
 /* ---------- State and storage ---------- */
-const cfg=Object.assign({lsheet:'',ltab:'Lessons',btab:'Bank',tsheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',ttab:'Teachers',sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'137wSVdwlkozRy8PmZAKld3MO2PKDkcbc',hook:'https://script.google.com/macros/s/AKfycbzkQubHDD1z3lhWjJwSuxxQUIji3WTFYyXYgToqyP1QPvYc2Vp0ZEXF8E4Qcc2mUrTfzg/exec'},J('cfg',{}));
-if(!cfg.hook)cfg.hook='https://script.google.com/macros/s/AKfycbzkQubHDD1z3lhWjJwSuxxQUIji3WTFYyXYgToqyP1QPvYc2Vp0ZEXF8E4Qcc2mUrTfzg/exec';
+const cfg=Object.assign({lsheet:'',ltab:'Lessons',btab:'Bank',tsheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',ttab:'Teachers',sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'137wSVdwlkozRy8PmZAKld3MO2PKDkcbc',hook:'https://script.google.com/macros/s/AKfycby5jZ2PDepZmZIKXBziaWsB9Q6777cPtyfky0LSITtsMVUdueA4zIhTfPV1ikJJ2u2H/exec'},J('cfg',{}));
+if(!cfg.hook)cfg.hook='https://script.google.com/macros/s/AKfycby5jZ2PDepZmZIKXBziaWsB9Q6777cPtyfky0LSITtsMVUdueA4zIhTfPV1ikJJ2u2H/exec';
 let sp=J('sp',{}),sv=J('sv',{}),assign=J('assign',{}),vids=J('vids',{}),rvids=J('rvids',{}),xp=J('xp',{}),nicks=J('nicks',{}),board=J('board',[]),SR=0,roster=J('roster',[]),prof=J('prof',{name:'',key:'',sec:''}),prog=J('prog',{}),chk=J('chk',{}),recs=J('recs',[]),packs=J('packs',{}),files=J('files',[]),locks=J('locks',{});
 roster=roster.filter(x=>x.code);
 let V='home',TERM=J('term',1),W=null,item=null,tOpen=false,ADM=false,lastSync=J('sync','never');
@@ -340,7 +340,68 @@ function drive(){return`<p class="small muted">Last sync: ${E(lastSync)} · ${Ob
 <label for="ky">Google API key (only to list Drive files)</label><input id="ky" data-cfg="key" value="${E(cfg.key)}" placeholder="Optional">
 </details>
 <details><summary>Apps Script code for receiving results</summary><pre>${E(SCRIPT)}</pre></details>`}
+// Add these functions to your script
+const SYNC_QUEUE_KEY = 'mvts11_syncQueue';
 
+function queueSync(operation) {
+  const queue = J(SYNC_QUEUE_KEY, []);
+  queue.push({ ...operation, id: Date.now() + Math.random() });
+  S(SYNC_QUEUE_KEY, queue);
+}
+
+async function flushSyncQueue() {
+  const queue = J(SYNC_QUEUE_KEY, []);
+  if (queue.length === 0) return;
+
+  const remaining = [];
+  for (const op of queue) {
+    try {
+      const res = await fetch(cfg.hook, {
+        method: 'POST',
+        body: JSON.stringify(op), // Send the whole operation
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) throw new Error('Sync failed');
+      // Success: do not add to remaining queue
+    } catch (error) {
+      // Failure: keep it in the queue for next time
+      remaining.push(op);
+    }
+  }
+  S(SYNC_QUEUE_KEY, remaining);
+}
+
+// This listener is the magic: it retries when the device comes back online
+window.addEventListener('online', flushSyncQueue);
+async function submitResult(studentName, lesson, score) {
+  // 1. Always save locally first (your app already does this)
+  recs.push({ studentName, lesson, score, at: new Date() });
+  S('recs', recs);
+
+  // 2. Prepare the data for the server
+  const operation = {
+    action: 'submitResult',
+    payload: { studentName, lesson, score }
+  };
+
+  // 3. Try to send immediately
+  if (navigator.onLine) {
+    try {
+      const res = await fetch(cfg.hook, {
+        method: 'POST',
+        body: JSON.stringify(operation),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) throw new Error('Server error');
+      return; // Success, no need to queue
+    } catch (error) {
+      // Network error, fall through to queueing
+    }
+  }
+  
+  // 4. If offline or send failed, add to the queue
+  queueSync(operation);
+}
 /* ---------- Student identity, progress, roster and admin ---------- */
 
 /* ---------- Student Code: 11ASSHLASTNAME = class no. + section + last name ---------- */
