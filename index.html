@@ -261,7 +261,7 @@ const un=recs.filter(r=>!r.sent).length;return`<div class="panel"><h2>Teacher da
 const SCRIPT=`// MVTS@11 EXP^2 | Google Apps Script web app (private teachers list)
 // Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
 var FOLDER_ID = '1Fqml4cyfqU536CeYmb9nkW-pFx_84E5V';                       // Drive folder for learner results
-var TEACHERS_SHEET_ID = '1NXoC6w9blyxGFj2v4XYvsSGPUIGbD2MS-vzJfWChAw8'; // PRIVATE sheet (never share it): name, code, role, sections, active
+var TEACHERS_SHEET_ID = 'https://script.google.com/macros/s/AKfycby6Y6NQUuqSD_FHHY6p3FYYj1f5bufI-b8PMmDcBstazWKL14fzSmh8v3prV7ASJd4u/exec'; // PRIVATE sheet (never share it): name, code, role, sections, active
 
 function norm_(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function hex_(c){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,c,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join(''); }
