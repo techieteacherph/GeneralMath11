@@ -136,7 +136,7 @@ const L=[
 ].map(a=>({id:a[0]+'-'+a[1],t:a[0],w:a[1],lab:a[2],dom:a[3],title:a[4],g:a[5],tg:a[6]}));
 const NQ=5,TN=['','First Term','Second Term','Third Term'];
 /* ---------- State and storage ---------- */
-const cfg=Object.assign({lsheet:'',ltab:'Lessons',btab:'Bank',sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'137wSVdwlkozRy8PmZAKld3MO2PKDkcbc',hook:'https://script.google.com/macros/s/AKfycbzj20U80kpS_Z9kK5Cy-ge_juGzrslWYHpI4TUS1MCzJmVuMgzF8lI9ShCM9Ch-40rB/exec'},J('cfg',{}));
+const cfg=Object.assign({lsheet:'',ltab:'Lessons',btab:'Bank',sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'1Fqml4cyfqU536CeYmb9nkW-pFx_84E5V',hook:'https://script.google.com/macros/s/AKfycbzj20U80kpS_Z9kK5Cy-ge_juGzrslWYHpI4TUS1MCzJmVuMgzF8lI9ShCM9Ch-40rB/exec'},J('cfg',{}));
 if(!cfg.hook)cfg.hook='https://script.google.com/macros/s/AKfycbzj20U80kpS_Z9kK5Cy-ge_juGzrslWYHpI4TUS1MCzJmVuMgzF8lI9ShCM9Ch-40rB/exec';
 let sp=J('sp',{}),sv=J('sv',{}),assign=J('assign',{}),vids=J('vids',{}),rvids=J('rvids',{}),xp=J('xp',{}),nicks=J('nicks',{}),board=J('board',[]),SR=0,roster=J('roster',[]),prof=J('prof',{name:'',key:'',sec:''}),prog=J('prog',{}),chk=J('chk',{}),recs=J('recs',[]),packs=J('packs',{}),files=J('files',[]),locks=J('locks',{});
 roster=roster.filter(x=>x.code);
@@ -260,8 +260,8 @@ const un=recs.filter(r=>!r.sent).length;return`<div class="panel"><h2>Teacher da
 <button class="p" data-a="csv">Download CSV</button><button class="s" data-a="push">Upload queued results</button><button class="s no-print" data-a="print">Print</button><span class="fb" id="msg"></span></div>`}
 const SCRIPT=`// MVTS@11 EXP^2 | Google Apps Script web app (private teachers list)
 // Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
-var FOLDER_ID = '1Fqml4cyfqU536CeYmb9nkW-pFx_84E5V';                       // Drive folder for learner results
-var TEACHERS_SHEET_ID = '1NXoC6w9blyxGFj2v4XYvsSGPUIGbD2MS-vzJfWChAw8'; // PRIVATE sheet (never share it): name, code, role, sections, active
+var FOLDER_ID = '${cfg.folder}';                       // Drive folder for learner results
+var TEACHERS_SHEET_ID = 'PASTE_TEACHERS_SHEET_ID_HERE'; // PRIVATE sheet (never share it): name, code, role, sections, active
 
 function norm_(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function hex_(c){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,c,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join(''); }
