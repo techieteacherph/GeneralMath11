@@ -196,7 +196,30 @@ function parseTeachers(txt){const rows=parseCSV(txt);if(rows.length<2)return[];c
 const c=f(/hash/,/code/,/pin|pass/);let n=f(/^(teacher\s*)?name$/,/name/);if(n<0||n===c)n=H.findIndex((h,i)=>i!==c&&/teacher/.test(h));const r=f(/role|type|level/),sc=f(/section|class/),ac=f(/active|status|enabled/);
 if(c<0||n<0||(r<0&&sc<0&&ac<0))return[];
 return rows.slice(1).map(x=>{const g=i=>i>=0?(x[i]||'').trim():'';return{name:g(n),code:g(c),role:/super|owner|admin/i.test(g(r))?'superadmin':'teacher',secs:g(sc).split(/[,;\s]+/).map(NC).filter(Boolean),on:!/^(n|no|0|false|inactive|off|disabled)$/i.test(g(ac))}}).filter(t=>t.code&&!/^https?:/i.test(t.code))}
-async function pullTeachers(){if(!cfg.tsheet)return false;if(cfg.tsheet===(cfg.lsheet||cfg.sheet)&&!cfg.ttab)return false;try{const r=await fetch('https://docs.google.com/spreadsheets/d/'+encodeURIComponent(cfg.tsheet)+'/gviz/tq?tqx=out:csv'+(cfg.ttab?'&sheet='+encodeURIComponent(cfg.ttab):''));if(!r.ok)return false;const t=parseTeachers(await r.text());if(!t.length)return false;teachers=t;S('teachers',teachers);return true}catch(e){return false}}
+async function pullTeachers() {
+  if (!cfg.tsheet) return false;
+  if (cfg.tsheet === (cfg.lsheet || cfg.sheet) && !cfg.ttab) return false;
+  
+  // ⬇️ PASTE YOUR NEW PROXY URL HERE ⬇️
+  const CORS_PROXY = 'https://math-cors-proxy.techieteacher-explore.workers.dev/'; 
+  
+  try {
+    const sheetsUrl = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(cfg.tsheet) + '/gviz/tq?tqx=out:csv' + (cfg.ttab ? '&sheet=' + encodeURIComponent(cfg.ttab) : '');
+    
+    // Fetch through your new CORS proxy!
+    const r = await fetch(CORS_PROXY + '?url=' + encodeURIComponent(sheetsUrl));
+    if (!r.ok) return false;
+    
+    const t = parseTeachers(await r.text());
+    if (!t.length) return false;
+    
+    teachers = t;
+    S('teachers', teachers);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 async function tLogin(code){await pullTeachers();const h=await sha(code);const t=teachers.find(x=>x.on&&(x.code===code||x.code.toLowerCase()===h));if(t)return t;if(EMER&&h===EMER)return{name:'Owner',role:'superadmin',secs:[],on:true};return null}
 const isSuper=()=>tUser&&tUser.role==='superadmin',
 mySecs=()=>{const all=[...new Set([...roster.map(x=>x.sec),...Object.keys(modes.sections||{}),...Object.keys(modes.open||{})])].sort();return isSuper()||!(tUser&&tUser.secs.length)?all:tUser.secs};
