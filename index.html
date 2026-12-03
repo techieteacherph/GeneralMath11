@@ -136,7 +136,14 @@ const L=[
 ].map(a=>({id:a[0]+'-'+a[1],t:a[0],w:a[1],lab:a[2],dom:a[3],title:a[4],g:a[5],tg:a[6]}));
 const NQ=5,TN=['','First Term','Second Term','Third Term'];
 /* ---------- State and storage ---------- */
-const cfg=Object.assign({lsheet:'',ltab:'Lessons',btab:'Bank',tsheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',ttab:'Teachers',sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'137wSVdwlkozRy8PmZAKld3MO2PKDkcbc',hook:'https://script.google.com/macros/s/AKfycbzj20U80kpS_Z9kK5Cy-ge_juGzrslWYHpI4TUS1MCzJmVuMgzF8lI9ShCM9Ch-40rB/exec'},J('cfg',{}));
+const cfg=Object.assign({
+  lsheet:'',ltab:'Lessons',btab:'Bank',
+  tsheet:'1NXoC6w9blyxGFj2v4XYvsSGPUIGbD2MS-vzJfWChAw8',
+  ttab:'Teachers',
+  sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',
+  sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'137wSVdwlkozRy8PmZAKld3MO2PKDkcbc',
+  hook:'https://script.google.com/macros/s/AKfycbzj20U80kpS_Z9kK5Cy-ge_juGzrslWYHpI4TUS1MCzJmVuMgzF8lI9ShCM9Ch-40rB/exec'
+},J('cfg',{}));
 if(!cfg.hook)cfg.hook='https://script.google.com/macros/s/AKfycbzj20U80kpS_Z9kK5Cy-ge_juGzrslWYHpI4TUS1MCzJmVuMgzF8lI9ShCM9Ch-40rB/exec';
 let sp=J('sp',{}),sv=J('sv',{}),assign=J('assign',{}),vids=J('vids',{}),rvids=J('rvids',{}),xp=J('xp',{}),nicks=J('nicks',{}),board=J('board',[]),SR=0,roster=J('roster',[]),prof=J('prof',{name:'',key:'',sec:''}),prog=J('prog',{}),chk=J('chk',{}),recs=J('recs',[]),packs=J('packs',{}),files=J('files',[]),locks=J('locks',{});
 roster=roster.filter(x=>x.code);
@@ -149,7 +156,6 @@ function nextItem(e){const p=(PK(e.id)||{}).items||[];item=p.length&&Math.random
 function ok(it,v){v=String(v||'').trim();if(typeof it.a==='number'){const n=parseFloat(v.replace(/[₱,\s]/g,''));return Math.abs(n-it.a)<=Math.max(.02,Math.abs(it.a)*.002)}return v.toLowerCase()===String(it.a).toLowerCase()}
 function field(it,id){return typeof it.a!=='number'&&/^(true|false)$/i.test(it.a)?`<select id="${id}"><option value="">Choose…</option><option>True</option><option>False</option></select>`:`<input id="${id}" ${typeof it.a==='number'?'inputmode="decimal"':''} placeholder="Your answer${it.u?' ('+E(it.u)+')':''}" autocomplete="off">`}
 function msg(t){document.querySelectorAll('#msg').forEach(m=>m.textContent=t)}
-
 
 /* ---------- Version 3: rewards, tests, bank, teacher accounts ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,Q=t=>E(t).replace(/\n/g,'<br>');
@@ -191,7 +197,8 @@ else if(V==='test'&&TP){const st=tprog[TP.code],n=testItems(TP.t,TP.kd,st?st.see
 else if(['weeks','results','tests'].includes(V)){const ls=L.filter(e=>e.t===TERM);code='Term '+TERM;pc=Math.round(ls.reduce((a,e)=>a+pct(e.id),0)/ls.length);sub='Term progress'}}
 if(!code){el.classList.add('hidden');document.body.classList.remove('has-pb');return}
 el.classList.remove('hidden');document.body.classList.add('has-pb');el.setAttribute('aria-label',code+' progress '+pc+'%');el.innerHTML='<b class="pb-code">'+E(code)+'</b><div class="pb-bar" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div><span class="pb-txt">'+pc+'% · '+E(sub)+'</span><span class="pb-lv">★ L'+lv().n+'</span>'}
-/* teachers */
+
+/* ---------- Teachers ---------- */
 function parseTeachers(txt){const rows=parseCSV(txt);if(rows.length<2)return[];const H=rows[0].map(c=>c.trim().toLowerCase()),f=(...re)=>{for(const x of re){const i=H.findIndex(h=>x.test(h));if(i>=0)return i}return-1};
 const c=f(/hash/,/code/,/pin|pass/);let n=f(/^(teacher\s*)?name$/,/name/);if(n<0||n===c)n=H.findIndex((h,i)=>i!==c&&/teacher/.test(h));const r=f(/role|type|level/),sc=f(/section|class/),ac=f(/active|status|enabled/);
 if(c<0||n<0||(r<0&&sc<0&&ac<0))return[];
@@ -204,12 +211,8 @@ async function pullTeachers() {
   
   try {
     const sheetsUrl = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(cfg.tsheet) + '/gviz/tq?tqx=out:csv' + (cfg.ttab ? '&sheet=' + encodeURIComponent(cfg.ttab) : '');
-    
-    // Fetch through your new CORS proxy!
     const r = await fetch(CORS_PROXY + '?url=' + encodeURIComponent(sheetsUrl));
     if (!r.ok) return false;
-    
-    // Note: we use .text() because it's a CSV file, not JSON
     const t = parseTeachers(await r.text());
     if (!t.length) return false;
     
@@ -217,16 +220,24 @@ async function pullTeachers() {
     S('teachers', teachers);
     return true;
   } catch (e) {
-    console.log("Teacher Fetch Error:", e); // Check the console for this!
+    console.log("Teacher Fetch Error:", e);
     return false;
   }
 }
 async function tLogin(code){await pullTeachers();const h=await sha(code);const t=teachers.find(x=>x.on&&(x.code===code||x.code.toLowerCase()===h));if(t)return t;if(EMER&&h===EMER)return{name:'Owner',role:'superadmin',secs:[],on:true};return null}
-const isSuper=()=>tUser&&tUser.role==='superadmin',
-mySecs=()=>{const all=[...new Set([...roster.map(x=>x.sec),...Object.keys(modes.sections||{}),...Object.keys(modes.open||{})])].sort();return isSuper()||!(tUser&&tUser.secs.length)?all:tUser.secs};
-function teachersPanel(){return`<p class="small muted">${teachers.length} teacher${teachers.length===1?'':'s'} on the list. Codes are never shown here.</p><div class="tw"><table><tr><th>Name</th><th>Role</th><th>Sections</th><th>Status</th></tr>${teachers.map(t=>`<tr><td>${E(t.name)}</td><td>${E(t.role)}</td><td>${E(t.secs.join(', ')||'all')}</td><td>${t.on?'active':'off'}</td></tr>`).join('')||'<tr><td colspan="4">Not loaded yet.</td></tr>'}</table></div>
-<p><button class="s" data-a="trefresh">Refresh from the sheet</button></p><h3>Add a teacher</h3><label for="tn">Name</label><input id="tn" autocomplete="off"><label for="tr">Role</label><select id="tr"><option value="teacher">Teacher</option><option value="superadmin">Superadmin</option></select>
-<label for="ts">Sections (optional, e.g. ASSH, ASSH4)</label><input id="ts" autocomplete="off"><label for="tc">Teacher code</label><input id="tc" autocomplete="off" placeholder="At least 8 characters"><p><button class="s" data-a="tgen">Generate a code</button> <button class="p" data-a="tadd">Add teacher</button></p><div id="trow"></div>
+const isSuper=()=>tUser&&tUser.role==='superadmin';
+const mySecs=()=>{const all=[...new Set([...roster.map(x=>x.sec),...Object.keys(modes.sections||{}),...Object.keys(modes.open||{})])].sort();return isSuper()||!(tUser&&tUser.secs.length)?all:tUser.secs};
+function teachersPanel(){
+return`<p class="small muted">${teachers.length} teacher${teachers.length===1?'':'s'} on the list. Codes are never shown here.</p>
+<div class="tw"><table><tr><th>Name</th><th>Role</th><th>Sections</th><th>Status</th></tr>
+${teachers.map(t=>`<tr><td>${E(t.name)}</td><td>${E(t.role)}</td><td>${E(t.secs.join(', ')||'all')}</td><td>${t.on?'active':'off'}</td></tr>`).join('')||'<tr><td colspan="4">Not loaded yet.</td></tr>'}</table></div>
+<p><button class="s" data-a="trefresh">Refresh from the sheet</button></p>
+<h3>Add a teacher</h3>
+<label for="tn">Name</label><input id="tn" autocomplete="off">
+<label for="tr">Role</label><select id="tr"><option value="teacher">Teacher</option><option value="superadmin">Superadmin</option></select>
+<label for="ts">Sections (optional, e.g. ASSH, ASSH4)</label><input id="ts" autocomplete="off">
+<label for="tc">Teacher code</label><input id="tc" autocomplete="off" placeholder="At least 8 characters">
+<p><button class="s" data-a="tgen">Generate a code</button> <button class="p" data-a="tadd">Add teacher</button></p><div id="trow"></div>
 <p class="small muted">The code is saved in the sheet as a one-way hash. Give the code to the teacher yourself; it is shown only once.</p>`}
 
 /* ---------- Version 2: lesson types, answer instructions, multiple choice ---------- */
@@ -281,349 +292,414 @@ if(lk)return`<div class="panel"><h2>${E(e.title)} · Result</h2><div class="call
 const qp=window.__qp||{};
 return`<div class="panel"><h2>${E(e.title)} · Check-up</h2><div class="callout"><b>${E(prof.name||'No name saved yet')}</b> — you can submit only once. <span class="mbadge">${MN[mode]} · ${n} items</span></div>${its.map((it,k)=>`${mode==='B'&&k===0?'<h3>Part 1 · Type your answers</h3>':''}${mode==='B'&&k===NQ?'<h3>Part 2 · Multiple choice</h3>':''}<div class="q"><b>${k+1}.</b> ${Q(it.q)}${it.mc?`<div class="opts" role="group" aria-label="Choices for item ${k+1}">${it.mc.opts.map((o,j)=>`<button class="opt" data-a="qpick" data-k="${k}" data-j="${j}" aria-pressed="${qp[k]===j}"><b>${ML[j]}.</b> ${Q(o)}</button>`).join('')}</div>`:`<div class="instr">${E(instr(it))}</div>${field(it,'q'+k)}`}</div>`).join('')}<button class="p" data-a="submit">Submit final answers</button><button class="s" data-a="open" data-id="${e.id}">Cancel</button><span class="fb" id="msg"></span></div>`}
 function results_o(){const m=recs.filter(r=>r.name===prof.name);return`<div class="panel"><h2>My results</h2>${m.length?`<div class="tw"><table><tr><th>Lesson</th><th>Score</th><th>Submitted</th></tr>${m.map(r=>`<tr><td>${E(r.title)}</td><td>${r.score}/${r.total}</td><td>${new Date(r.at).toLocaleString()}</td></tr>`).join('')}</table></div>`:'<p class="muted">Finish a weekly check-up to see it here.</p>'}</div>`}
-function teacher_o(){if(!tOpen)return`<div class="panel"><h2>Teacher view</h2><label for="pin">Access code</label><input id="pin" type="password"><button class="p" data-a="unlock">Open</button><span class="fb" id="msg"></span></div>`;
-const un=recs.filter(r=>!r.sent).length;return`<div class="panel"><h2>Teacher dashboard</h2><div class="grid"><div class="tile"><b>${recs.length}</b>Submissions on this device</div><div class="tile"><b>${un}</b>Waiting to upload to Drive</div></div>
-<div class="tw"><table><tr><th>Name</th><th>Section</th><th>Lesson</th><th>Score</th><th>Drive</th></tr>${recs.map(r=>`<tr><td>${E(r.name)}</td><td>${E(r.sec)}</td><td>${E(r.title)}</td><td>${r.score}/${r.total}</td><td>${r.sent?'sent':'queued'}</td></tr>`).join('')||'<tr><td colspan="5">No submissions yet.</td></tr>'}</table></div>
-<button class="p" data-a="csv">Download CSV</button><button class="s" data-a="push">Upload queued results</button><button class="s no-print" data-a="print">Print</button><span class="fb" id="msg"></span></div>`}
-const SCRIPT=`// MVTS@11 EXP^2 | Google Apps Script web app
-// Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
-var FOLDER_ID = '1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc';             // results folder
-var TEACHERS_SHEET_ID = '16fj3m71es7s4GHOWpjvzQQb85R2YsIKV-C60gVCWsSE';     // teachers sheet (name, code, role, sections, active)
-
-function norm_(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
-function hex_(c){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,c,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join(''); }
-function sheet_(){ var ss=SpreadsheetApp.openById(TEACHERS_SHEET_ID); return ss.getSheetByName('Teachers')||ss.getSheets()[0]; }
-function cols_(v){
-  var h=v[0].map(function(x){return String(x).toLowerCase();}), c={};
-  var f=function(){ for(var a=0;a<arguments.length;a++){ for(var i=0;i<h.length;i++){ if(arguments[a].test(h[i])) return i; } } return -1; };
-  c.code=f(/hash/,/code/,/pin|pass/); c.name=f(/^(teacher )?name$/,/name/);
-  if(c.name<0||c.name===c.code){ c.name=-1; for(var j=0;j<h.length;j++){ if(j!==c.code&&/teacher/.test(h[j])){ c.name=j; break; } } }
-  c.role=f(/role|type|level/); c.secs=f(/section|class/); c.on=f(/active|status|enabled/);
-  c.ok=(c.code>=0&&c.name>=0&&(c.role>=0||c.secs>=0||c.on>=0));   // a real teachers list needs a header row
-  return c;
+function teacher_o(){
+  if(!tOpen)return`<div class="panel"><h2>Teacher view</h2>
+    <p class="small muted">Enter the access code provided by your administrator.</p>
+    <label for="pin">Access code</label><input id="pin" type="password" autocomplete="off">
+    <button class="p" data-a="unlock">Open</button><span class="fb" id="msg"></span></div>`;
+  const un=recs.filter(r=>!r.sent).length;
+  const queue=getSyncQueue();
+  return`<div class="panel"><h2>Teacher dashboard</h2>
+    <p class="small muted">Signed in as <b>${E(tUser.name)}</b> · Role: <b>${E(tUser.role)}</b>${navigator.onLine?'':' · <span class="no">Offline</span>'}</p>
+    <div class="grid">
+      <div class="tile"><b>${recs.length}</b>Submissions on this device</div>
+      <div class="tile"><b>${un}</b>Waiting to upload to Drive</div>
+      <div class="tile"><b>${queue.length}</b>Queued operations</div>
+      <div class="tile"><b>${teachers.length}</b>Teachers registered</div>
+    </div>
+    <p><button class="s" data-a="syncnow">🔁 Sync pending now</button>
+       <button class="s" data-a="tlogout">🚪 Log out</button></p>
+    <div class="tw"><table><tr><th>Name</th><th>Section</th><th>Lesson</th><th>Score</th><th>Drive</th></tr>
+      ${recs.slice().reverse().map(r=>`<tr><td>${E(r.name)}</td><td>${E(r.sec)}</td><td>${E(r.title)}</td><td>${r.score}/${r.total}</td><td>${r.sent?'✅':'⏳'}</td></tr>`).join('')||'<tr><td colspan="5">No submissions yet.</td></tr>'}
+    </table></div>
+    <p class="small muted">Last successful sync: ${E(lastSync||'never')}</p>
+  </div>
+  ${typePanel()}
+  ${isSuper()?`<div class="panel"><h3>👥 Teacher accounts</h3>${teachersPanel()}</div>`:''}
+  <div class="panel"><h3>💾 Backups</h3>
+    <p class="small muted">Save all app data to a JSON file, or restore from a previous backup.</p>
+    <p><button class="p" data-a="saveall">📥 Download backup JSON</button>
+       <button class="s" data-a="loadall">📂 Load backup JSON</button></p>
+  </div>`;
 }
-function auth_(code){
-  code=String(code||'').trim(); if(!code) return null;
-  var v=sheet_().getDataRange().getValues(), c=cols_(v), h=hex_(code);
-  if(!c.ok) return null;
-  for(var r=1; r<v.length; r++){
-    var cell=String(v[r][c.code]).trim(); if(!cell) continue;
-    var on=c.on<0||!/^(n|no|0|false|inactive|off|disabled)$/i.test(String(v[r][c.on]).trim());
-    if(on&&(cell===code||cell.toLowerCase()===h)){
-      return {role:(c.role>=0&&/super|owner|admin/i.test(String(v[r][c.role])))?'superadmin':'teacher',
-              secs:(c.secs>=0?String(v[r][c.secs]):'').split(/[,; ]+/).map(norm_).filter(function(x){return x;})};
+function adm_o(){
+  if(!ADM)return'';
+  const q=getSyncQueue();
+  return`<div class="panel"><h2>⚙️ Admin panel</h2>
+    <div class="row">
+      <button class="p" data-a="syncnow">🔁 Sync now (${q.length})</button>
+      <button class="s" data-a="saveall">📥 Backup JSON</button>
+      <button class="s" data-a="loadall">📂 Restore JSON</button>
+      <button class="d" data-a="resetall">🗑 Reset app data</button>
+    </div>
+    <p class="small muted">Hook: <code>${E(cfg.hook.slice(0,70))}…</code></p>
+    <p class="small muted">Status: ${navigator.onLine?'🌐 online':'📴 offline'} · Queue: ${q.length} · Last sync: ${E(lastSync||'never')}</p>
+    ${q.length?`<details><summary>Pending operations (${q.length})</summary><pre>${E(JSON.stringify(q.slice(0,5),null,2))}${q.length>5?'\n…and '+(q.length-5)+' more':''}</pre></details>`:''}
+  </div>`;
+}
+
+/* ---------- Sync Queue (offline-first) ---------- */
+const SYNC_QUEUE_KEY='syncQueue';
+function getSyncQueue(){return J(SYNC_QUEUE_KEY,[])}
+function queueSync(op){const q=getSyncQueue();op.queuedAt=Date.now();op.id=op.id||('op_'+Date.now()+'_'+Math.random().toString(36).slice(2,8));q.push(op);S(SYNC_QUEUE_KEY,q);updateSyncBadge()}
+function dequeueSync(id){S(SYNC_QUEUE_KEY,getSyncQueue().filter(o=>o.id!==id));updateSyncBadge()}
+async function flushSyncQueue(){
+  const q=getSyncQueue();if(!q.length||!navigator.onLine)return;
+  const keep=[];
+  for(const op of q){
+    try{
+      const res=await fetch(cfg.hook,{method:'POST',body:JSON.stringify(op),headers:{'Content-Type':'text/plain;charset=utf-8'}});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      if(op.action==='submitResult'&&op.payload&&op.payload.at){
+        const i=recs.findIndex(r=>r.at===op.payload.at);
+        if(i>=0){recs[i].sent=1;}
+      }
+    }catch(e){keep.push(op);}
+  }
+  S(SYNC_QUEUE_KEY,keep);S('recs',recs);updateSyncBadge();
+  if(keep.length===0){lastSync=new Date().toISOString();S('sync',lastSync);if(V==='teacher')render();}
+}
+function updateSyncBadge(){
+  const b=$('#syncbadge');if(!b)return;
+  const n=getSyncQueue().length;
+  if(n>0){b.textContent='⏳ '+n+' pending';b.style.display='inline-block';}
+  else{b.style.display='none';}
+}
+window.addEventListener('online',()=>{updateNet();flushSyncQueue();});
+window.addEventListener('offline',updateNet);
+function updateNet(){
+  const n=$('#net');if(!n)return;
+  n.textContent=navigator.onLine?'🌐 Online':'📴 Offline';
+  n.style.background=navigator.onLine?'#ffffff33':'#bd3d4233';
+  n.style.borderColor=navigator.onLine?'#ffffff55':'#bd3d4277';
+}
+
+/* ---------- Utilities ---------- */
+const byId=id=>L.find(e=>e.id===id);
+function K(id){return 'p_'+id}
+function PK(id){return packs[id]}
+function NC(s){return String(s||'').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'')}
+function pct(id){const p=prog[K(id)]||{};return Math.min(100,(p.ok||0)*20)}
+function lv(){const x=(xp.all||0);return{n:Math.floor(Math.sqrt(x/5))+1,x}}
+function XP(n){xp.all=(xp.all||0)+(n||1);S('xp',xp)}
+function mk(e,seed){const r=rng(seed);return G[e.g](r,(a,b)=>a+Math.floor(r()*(b-a+1)))}
+function nextItem(e){const p=(PK(e.id)||{}).items||[];item=p.length&&Math.random()<.4?p[Math.floor(Math.random()*p.length)]:mk(e,Math.random()*1e9|0)}
+function ok(it,v){v=String(v||'').trim();if(typeof it.a==='number'){const n=parseFloat(v.replace(/[₱,\s]/g,''));return Math.abs(n-it.a)<=Math.max(.02,Math.abs(it.a)*.002)}return v.toLowerCase()===String(it.a).toLowerCase()}
+function field(it,id){return typeof it.a!=='number'&&/^(true|false)$/i.test(it.a)?`<select id="${id}"><option value="">Choose…</option><option>True</option><option>False</option></select>`:`<input id="${id}" ${typeof it.a==='number'?'inputmode="decimal"':''} placeholder="Your answer${it.u?' ('+E(it.u)+')':''}" autocomplete="off">`}
+function msg(t){document.querySelectorAll('#msg').forEach(m=>m.textContent=t)}
+function parseCSV(txt){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'&&txt[i+1]==='"'){cur+='"';i++;}else if(c==='"'){q=false;}else{cur+=c;}}
+    else{if(c==='"'){q=true;}else if(c===','){row.push(cur);cur='';}else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}else if(c==='\r'){/*skip*/}else{cur+=c;}}}
+  if(cur||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+function notes(e){
+  const pk=PK(e.id);if(!pk)return'';
+  let h=`<div class="panel"><h3>📚 Lesson from your teacher</h3>`;
+  if(pk.title)h+=`<p><b>${E(pk.title)}</b></p>`;
+  if(pk.intro)h+=`<p>${E(pk.intro)}</p>`;
+  if(pk.links&&pk.links.length)h+=`<ul class="nl">${pk.links.map(l=>`<li class="row"><a href="${E(l.url)}" target="_blank" rel="noopener">${E(l.title||l.url)}</a></li>`).join('')}</ul>`;
+  if(pk.videos&&pk.videos.length)h+=pk.videos.map(v=>{
+    const id=String(v.url||'').match(/(?:youtu\.be\/|v=)([\w-]+)/)?.[1]||'';
+    return id?`<div class="vid"><iframe src="https://www.youtube.com/embed/${E(id)}" allowfullscreen loading="lazy"></iframe></div>`:'';
+  }).join('');
+  h+=`</div>`;return h;
+}
+
+/* ---------- SUBMISSION (offline-first) ---------- */
+async function submitToCloud(rec){
+  const op={id:'res_'+rec.at,action:'submitResult',payload:{name:rec.name,sec:rec.sec,title:rec.title,score:rec.score,total:rec.total,at:rec.at}};
+  if(!navigator.onLine){queueSync(op);return}
+  try{
+    const res=await fetch(cfg.hook,{method:'POST',body:JSON.stringify(op),headers:{'Content-Type':'text/plain;charset=utf-8'}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const i=recs.findIndex(r=>r.at===rec.at);
+    if(i>=0){recs[i].sent=1;S('recs',recs)}
+    lastSync=new Date().toISOString();S('sync',lastSync);
+  }catch(err){queueSync(op)}
+}
+async function saveModesToCloud(){
+  const op={id:'mpub_'+Date.now(),action:'saveModes',payload:modes};
+  if(!navigator.onLine){queueSync(op);return'queued'}
+  try{
+    const res=await fetch(cfg.hook,{method:'POST',body:JSON.stringify(op),headers:{'Content-Type':'text/plain;charset=utf-8'}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    return'ok';
+  }catch(err){queueSync(op);return'queued'}
+}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a;
+  try{
+    switch(a){
+      case 'go':V=el.dataset.v;render();break;
+      case 'adm':ADM=!ADM;render();break;
+      case 'term':TERM=+el.dataset.t;S('term',TERM);V='weeks';render();break;
+      case 'open':W=el.dataset.id;item=null;V='week';render();break;
+      case 'save':{
+        const nm=$('#nm').value.trim(),sc=$('#sc').value.trim();
+        if(!nm){msg('Please enter your name.');return}
+        prof={name:nm,sec:sc,key:prof.key||''};S('prof',prof);
+        msg('Saved! Start learning.');setTimeout(()=>render(),400);break;
+      }
+      case 'check':{
+        const e=byId(W);const inp=$('#ans');const fb=$('#fb');const sol=$('#sol');
+        if(!inp)return;
+        const p=prog[K(e.id)]=prog[K(e.id)]||{ok:0,tried:0};p.tried++;
+        if(ok(item,inp.value)){
+          p.ok++;XP(1);
+          if(fb){fb.textContent='✅ Correct!';fb.className='fb ok'}
+          reward('ok');
+          if(sol)sol.classList.remove('hidden');
+        }else{
+          if(fb){fb.textContent='❌ Not quite — try again or view the solution.';fb.className='fb no'}
+          reward('try');shake(inp);
+        }
+        S('prog',prog);
+        const counter=document.querySelector('#app p.small.muted');
+        if(counter&&/Correct so far/.test(counter.textContent)){
+          counter.innerHTML=`Correct so far: ${p.ok} of ${p.tried} tries`;
+        }
+        break;
+      }
+      case 'hint':{const sol=$('#sol');if(sol)sol.classList.remove('hidden');break;}
+      case 'new':{item=null;const e=byId(W);nextItem(e);render();break;}
+      case 'mcp':{
+        const k=+el.dataset.k,j=+el.dataset.j;const e=byId(W);const st=mcs[e.id];
+        if(!st||st.picks[k]>=0)return;
+        st.picks[k]=j;
+        if(j===st.items[k].mc.c){XP(1);reward('ok')}else{reward('bad')}
+        render();break;
+      }
+      case 'mcnew':{const e=byId(W);mcs[e.id]=newMC(e);render();break;}
+      case 'quiz':V='quiz';render();break;
+      case 'qpick':{
+        const k=+el.dataset.k,j=+el.dataset.j;
+        window.__qp=window.__qp||{};window.__qp[k]=j;
+        el.parentElement.querySelectorAll('.opt').forEach(b=>{
+          b.setAttribute('aria-pressed',b===el?'true':'false');
+        });
+        break;
+      }
+      case 'submit':{
+        const e=byId(W);
+        const seed=window.__seed||(Date.now()%1e9);
+        const mode=window.__qmode||modeOf();
+        const items=quizItems(e,seed,mode);
+        const qp=window.__qp||{};
+        const ans=items.map((it,k)=>it.mc?qp[k]:(document.getElementById('q'+k)?.value||''));
+        const score=items.reduce((s,it,k)=>s+(it.mc?(ans[k]===it.mc.c?1:0):(ok(it,ans[k])?1:0)),0);
+        const lk={seed,mode,ans,score,total:items.length,at:Date.now()};
+        locks[K(e.id)]=lk;S('locks',locks);
+        const rec={name:prof.name||'Unknown',sec:prof.sec||'',title:e.title,score,total:items.length,at:Date.now(),sent:0};
+        recs.push(rec);S('recs',recs);
+        XP(score);
+        await submitToCloud(rec);
+        window.__qp=null;window.__seed=null;window.__qmode=null;window.__qpid=null;
+        V='quiz';render();
+        setTimeout(()=>reward('great','Submitted!'),300);
+        break;
+      }
+      case 'tstart':{const c=el.dataset.c;TP={code:c,t:+c[1],kd:c.slice(2)};V='test';render();break;}
+      case 'tpick':{
+        const k=+el.dataset.k,j=+el.dataset.j;
+        const st=tprog[TP.code];if(!st)return;
+        st.picks[k]=j;S('tprog',tprog);
+        el.parentElement.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b===el?'true':'false'));
+        const sum=$('#tsum');
+        if(sum){const items=testItems(TP.t,TP.kd,st.seed);sum.textContent=Object.keys(st.picks).length+' of '+items.length+' answered'}
+        break;
+      }
+      case 'tprev':{const st=tprog[TP.code];if(st){st.page=Math.max(0,(st.page||0)-1);S('tprog',tprog)}render();break;}
+      case 'tnext':{const st=tprog[TP.code];if(st){st.page=(st.page||0)+1;S('tprog',tprog)}render();break;}
+      case 'tback':{V='tests';render();break;}
+      case 'tview':{TP={code:el.dataset.c,t:+el.dataset.c[1],kd:el.dataset.c.slice(2)};V='test';render();break;}
+      case 'tsubmit':{
+        const st=tprog[TP.code];const items=testItems(TP.t,TP.kd,st.seed);
+        const score=items.reduce((s,it,k)=>s+(st.picks[k]===it.mc.c?1:0),0);
+        const sk={};items.forEach((it,k)=>{const n=it.sk||'General';sk[n]=sk[n]||[0,0];sk[n][1]++;if(st.picks[k]===it.mc.c)sk[n][0]++});
+        tlocks[TP.code]={seed:st.seed,score,total:items.length,sk,picks:st.picks,at:Date.now()};
+        S('tlocks',tlocks);delete tprog[TP.code];S('tprog',tprog);
+        const rec={name:prof.name||'Unknown',sec:prof.sec||'',title:TESTS[TP.kd].name+' T'+TP.t,score,total:items.length,at:Date.now(),sent:0};
+        recs.push(rec);S('recs',recs);XP(score*TESTS[TP.kd].xp);
+        await submitToCloud(rec);
+        V='test';render();
+        break;
+      }
+      case 'unlock':{
+        const pin=$('#pin').value.trim();if(!pin)return;
+        const u=await tLogin(pin);
+        if(u){tUser=u;tCode=pin;tOpen=true;V='teacher';render()}
+        else{msg('Invalid code.')}
+        break;
+      }
+      case 'tlogout':{tOpen=false;tUser=null;tCode='';V='home';render();break;}
+      case 'trefresh':{const ok=await pullTeachers();msg(ok?'Teachers refreshed.':'Could not refresh (offline or sheet error).');render();break;}
+      case 'tgen':{
+        const c='TCH-'+Math.random().toString(36).slice(2,8).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+        const inp=$('#tc');if(inp)inp.value=c;
+        msg('Generated: '+c+' — give this to the teacher. It will be hashed when you click Add.');
+        break;
+      }
+      case 'tadd':{
+        const name=$('#tn').value.trim(),role=$('#tr').value;
+        const secs=$('#ts').value.split(/[,;\s]+/).map(NC).filter(Boolean);
+        const code=$('#tc').value.trim();
+        if(!name||!code||code.length<8){msg('Name and code (min 8 chars) required.');return}
+        const hashed=await sha(code);
+        if(teachers.some(t=>t.code===hashed||t.code===code)){msg('Code already exists.');return}
+        teachers.push({name,code:hashed,role,secs,on:true});S('teachers',teachers);
+        const op={id:'tadd_'+Date.now(),action:'addTeacher',payload:{name,code:hashed,role,secs}};
+        if(navigator.onLine){
+          try{const res=await fetch(cfg.hook,{method:'POST',body:JSON.stringify(op),headers:{'Content-Type':'text/plain;charset=utf-8'}});if(!res.ok)throw 0}
+          catch(e){queueSync(op)}
+        }else queueSync(op);
+        msg('Teacher added. Share code "'+code+'" with them privately.');
+        $('#tn').value='';$('#tc').value='';$('#ts').value='';
+        render();break;
+      }
+      case 'mpub':{
+        const r=await saveModesToCloud();
+        msg(r==='ok'?'Published to learners.':'Queued (offline). Will sync when online.');
+        break;
+      }
+      case 'syncnow':{
+        if(!navigator.onLine){msg('Still offline — queue is preserved.');return}
+        msg('Syncing…');
+        await flushSyncQueue();
+        msg('Sync done. Queue: '+getSyncQueue().length);
+        render();break;
+      }
+      case 'saveall':{
+        const data={sp,sv,assign,vids,rvids,xp,nicks,board,roster,prof,prog,chk,recs,packs,files,locks,modes,bank,tlocks,tprog,teachers,cfg};
+        const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob);const a2=document.createElement('a');
+        a2.href=url;a2.download='mvts11_backup_'+new Date().toISOString().slice(0,10)+'.json';a2.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        break;
+      }
+      case 'loadall':{
+        const inp=document.createElement('input');inp.type='file';inp.accept='.json';
+        inp.onchange=async e=>{
+          const f=e.target.files[0];if(!f)return;
+          try{
+            const data=JSON.parse(await f.text());
+            Object.keys(data).forEach(k=>{if(data[k]!==undefined)S(k,data[k])});
+            msg('Backup loaded. Reloading…');
+            setTimeout(()=>location.reload(),800);
+          }catch(err){msg('Invalid backup file.')}
+        };
+        inp.click();break;
+      }
+      case 'resetall':{
+        if(!confirm('This will clear ALL data on this device. Are you sure?'))return;
+        Object.keys(localStorage).filter(k=>k.startsWith('mvts11_')).forEach(k=>localStorage.removeItem(k));
+        location.reload();break;
+      }
     }
+  }catch(err){console.error(err);msg('Error: '+(err.message||err))}
+});
+
+/* Change events: modes dropdowns, test checkboxes, learning targets, notes */
+document.addEventListener('change',ev=>{
+  const el=ev.target;
+  if(el.dataset.md==='default'){
+    modes.default=el.value==='B'?'B':'A';S('modes',modes);
   }
-  return null;
-}
-function txt_(t){ return ContentService.createTextOutput(t); }
-
-function doGet(e){
-  if(e&&e.parameter&&e.parameter.action==='modes')
-    return txt_(PropertiesService.getScriptProperties().getProperty('MODES')||'{"default":"A","sections":{},"open":{}}').setMimeType(ContentService.MimeType.JSON);
-  return txt_('ok');
-}
-
-function doPost(e){
-  var d=JSON.parse(e.postData.contents), P=PropertiesService.getScriptProperties();
-  if(d.type==='modes'){                          // teacher publishes lesson type and open tests
-    var a=auth_(d.code); if(!a) return txt_('denied');
-    var cur=JSON.parse(P.getProperty('MODES')||'{"default":"A","sections":{},"open":{}}'), m=d.modes||{};
-    cur.sections=cur.sections||{}; cur.open=cur.open||{};
-    var ok=function(s){ return a.role==='superadmin'||!a.secs.length||a.secs.indexOf(s)>=0; };
-    if(a.role==='superadmin'&&m.default) cur.default=(m.default==='B'?'B':'A');
-    for(var s in (m.sections||{})){ var k=norm_(s); if(!k||!ok(k)) continue; var v=m.sections[s]; if(v==='A'||v==='B') cur.sections[k]=v; else delete cur.sections[k]; }
-    for(var s2 in (m.open||{})){ var k2=norm_(s2); if(!k2||!ok(k2)) continue; cur.open[k2]=(m.open[s2]||[]).filter(function(c){return /^T[1-3](DX|EX)$/.test(c);}); }
-    P.setProperty('MODES',JSON.stringify(cur)); return txt_('ok');
+  if(el.dataset.md==='sec'){
+    const sec=el.dataset.s;
+    if(!el.value)delete modes.sections[sec];
+    else modes.sections[sec]=el.value;
+    S('modes',modes);
   }
-  if(d.type==='teacher'){                        // superadmin adds a teacher row
-    var b=auth_(d.code); if(!b||b.role!=='superadmin') return txt_('denied');
-    if(!/^[0-9a-f]{64}$/.test(String(d.hash||''))) return txt_('bad hash');
-    var sh=sheet_(), v2=sh.getDataRange().getValues(), c2=cols_(v2);
-    if(!c2.ok) return txt_('bad sheet');
-    var row=new Array(Math.max(v2[0].length,5)).fill('');
-    row[c2.name]=String(d.name||'').slice(0,60); row[c2.code]=d.hash; if(c2.role>=0) row[c2.role]=(d.role==='superadmin'?'superadmin':'teacher');
-    if(c2.secs>=0) row[c2.secs]=String(d.sections||'').slice(0,80); if(c2.on>=0) row[c2.on]='Y';
-    sh.appendRow(row); return txt_('ok');
+  if(el.dataset.open){
+    const [sec,test]=el.dataset.open.split('|');
+    modes.open[sec]=modes.open[sec]||[];
+    if(el.checked){if(!modes.open[sec].includes(test))modes.open[sec].push(test)}
+    else modes.open[sec]=modes.open[sec].filter(t=>t!==test);
+    S('modes',modes);
   }
-  DriveApp.getFolderById(FOLDER_ID).createFile(   // learner result
-    'result_'+d.week+'_'+String(d.name).replace(/[^A-Za-z0-9]+/g,'_')+'_'+Date.now()+'.json', JSON.stringify(d));
-  return txt_('ok');
-}`;
-function drive(){return`<p class="small muted">Last sync: ${E(lastSync)} · ${Object.keys(packs).length} lesson pack(s) · ${files.length} file(s)</p>
-<label for="sh">Lessons and videos Google Sheet ID</label><input id="sh" data-cfg="sheet" value="${E(cfg.sheet)}">
-<p class="small muted">Share the sheet as “Anyone with the link – Viewer”. First tab: video links (column A = code like T2W5, then links). “${E(cfg.ltab)}” tab: Code, Lesson title, Intro, Question, Answer, Unit, Worked solution.</p>
-<label for="hk">Results web-app URL (Apps Script)</label><input id="hk" data-cfg="hook" value="${E(cfg.hook)}">
-<label for="ts0">Teachers sheet ID (superadmin list)</label><input id="ts0" data-cfg="tsheet" value="${E(cfg.tsheet)}"><label for="tt0">Teachers tab name (blank = first tab)</label><input id="tt0" data-cfg="ttab" value="${E(cfg.ttab)}"><label for="bt0">Question bank tab name</label><input id="bt0" data-cfg="btab" value="${E(cfg.btab)}">
-<label for="sc">Class section label</label><input id="sc" data-cfg="sec" value="${E(cfg.sec)}">
-<details><summary>More connections (optional)</summary>
-<label for="ls">Separate lessons sheet ID (blank = same sheet)</label><input id="ls" data-cfg="lsheet" value="${E(cfg.lsheet)}">
-<label for="lt">Lessons tab name</label><input id="lt" data-cfg="ltab" value="${E(cfg.ltab)}">
-<label for="fo">Results Drive folder ID</label><input id="fo" data-cfg="folder" value="${E(cfg.folder)}">
-<label for="lb">Course files folder ID</label><input id="lb" data-cfg="lib" value="${E(cfg.lib)}">
-<label for="ky">Google API key (only to list Drive files)</label><input id="ky" data-cfg="key" value="${E(cfg.key)}" placeholder="Optional">
-</details>
-<details><summary>Apps Script code for receiving results</summary><pre>${E(SCRIPT)}</pre></details>`}
-// Add these functions to your script
-const SYNC_QUEUE_KEY = 'mvts11_syncQueue';
-
-function queueSync(operation) {
-  const queue = J(SYNC_QUEUE_KEY, []);
-  queue.push({ ...operation, id: Date.now() + Math.random() });
-  S(SYNC_QUEUE_KEY, queue);
-}
-
-async function flushSyncQueue() {
-  const queue = J(SYNC_QUEUE_KEY, []);
-  if (queue.length === 0) return;
-
-  const remaining = [];
-  for (const op of queue) {
-    try {
-      const res = await fetch(cfg.hook, {
-        method: 'POST',
-        body: JSON.stringify(op), // Send the whole operation
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!res.ok) throw new Error('Sync failed');
-      // Success: do not add to remaining queue
-    } catch (error) {
-      // Failure: keep it in the queue for next time
-      remaining.push(op);
-    }
+  if(el.dataset.chk){
+    chk[el.dataset.chk]=el.checked;S('chk',chk);
   }
-  S(SYNC_QUEUE_KEY, remaining);
+  if(el.dataset.note){
+    sp['notes_'+el.dataset.note]=el.value;S('sp',sp);
+  }
+});
+
+/* Enter key advances to next input when on a practice cell */
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='Enter')return;
+  if(ev.target.id==='ans'){
+    ev.preventDefault();
+    document.querySelector('[data-a="check"]')?.click();
+  }
+  if(/^q\d+$/.test(ev.target.id)){
+    const n=+ev.target.id.slice(1);
+    const next=document.getElementById('q'+(n+1));
+    if(next)next.focus();
+  }
+});
+
+/* ---------- RENDER ---------- */
+function render(){
+  let html='';
+  try{
+    if(V==='home')html=home_o();
+    else if(V==='weeks')html=weeks_o();
+    else if(V==='week')html=week();
+    else if(V==='quiz')html=quiz();
+    else if(V==='results')html=results_o();
+    else if(V==='board')html=board_o();
+    else if(V==='tests')html=tests();
+    else if(V==='test')html=test();
+    else if(V==='teacher')html=teacher_o();
+    else html=home_o();
+  }catch(err){html=`<div class="panel"><h2>⚠️ Something went wrong</h2><pre>${E(err.message||err)}</pre><p><button class="s" data-a="go" data-v="home">Go home</button></p></div>`;console.error(err)}
+  const app=$('#app');app.innerHTML=html;
+  app.classList.remove('fx');void app.offsetWidth;app.classList.add('fx');
+  nav_o();
+  $('#adm').innerHTML=adm_o();
+  $('#adm').classList.toggle('hidden',!ADM);
+  const btn=$('#admbtn');if(btn){btn.setAttribute('aria-expanded',String(ADM));btn.textContent=ADM?'Admin ▲':'Admin ▾';}
+  pbar();
+  updateNet();
+  updateSyncBadge();
 }
 
-// This listener is the magic: it retries when the device comes back online
-window.addEventListener('online', flushSyncQueue);
-async function submitResult(studentName, lesson, score) {
-  // 1. Always save locally first (your app already does this)
-  recs.push({ studentName, lesson, score, at: new Date() });
-  S('recs', recs);
-
-  // 2. Prepare the data for the server
-  const operation = {
-    action: 'submitResult',
-    payload: { studentName, lesson, score }
-  };
-
-  // 3. Try to send immediately
-  if (navigator.onLine) {
-    try {
-      const res = await fetch(cfg.hook, {
-        method: 'POST',
-        body: JSON.stringify(operation),
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!res.ok) throw new Error('Server error');
-      return; // Success, no need to queue
-    } catch (error) {
-      // Network error, fall through to queueing
-    }
+/* ---------- BOOT ---------- */
+async function boot(){
+  updateNet();
+  updateSyncBadge();
+  render();
+  if(navigator.onLine){
+    try{await pullModes()}catch(e){}
+    try{await pullBank()}catch(e){}
+    try{await pullTeachers()}catch(e){}
+    try{await flushSyncQueue()}catch(e){}
+    render();
   }
-  
-  // 4. If offline or send failed, add to the queue
-  queueSync(operation);
 }
-/* ---------- Student identity, progress, roster and admin ---------- */
 
-/* ---------- Student Code: 11ASSHLASTNAME = class no. + section + last name ---------- */
-const NC=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,''),
-mkCode=(no,sec,ln)=>String(no).padStart(2,'0')+NC(sec)+NC(ln);
-function parseRoster(txt,secIn){const sec=NC(secIn),rows=parseCSV(txt).filter(r=>r.some(c=>(c||'').trim()));if(!rows.length)return[];
-const H=rows[0].map(c=>(c||'').trim().toLowerCase()),hasH=!/^\d+$/.test(H[0]||'x')&&H.some(c=>/last|first|gender|sex|name|column|^no\b|^#/.test(c));
-let ci={no:-1,g:-1,ln:-1,fn:-1};
-if(hasH){H.forEach((c,i)=>{if(/gender|sex/.test(c))ci.g=i;else if(/last|surname|family/.test(c))ci.ln=i;else if(/first|given/.test(c))ci.fn=i;else if(ci.no<0&&/^(no\.?|#|num|number|seq|sequence|class no\.?|column ?1)$/.test(c))ci.no=i});rows.shift();if(ci.ln<0)ci={no:ci.no,g:1,ln:2,fn:3}}
-else if(/^\d+$/.test((rows[0][0]||'').trim()))ci=rows[0].length>3?{no:0,g:1,ln:2,fn:3}:{no:0,g:-1,ln:1,fn:2};
-else ci={no:-1,g:0,ln:1,fn:2};
-return rows.map((r,i)=>{const v=j=>j>=0?(r[j]||'').trim():'',ln=v(ci.ln);if(!ln)return null;const no=parseInt(v(ci.no),10)||i+1;return{g:v(ci.g),ln,fn:v(ci.fn),no,sec,code:mkCode(no,sec,ln),k:mkCode(no,sec,ln)}}).filter(Boolean)}
-async function pullRoster(){try{const r=await fetch('roster.json',{cache:'no-store'});if(!r.ok)return 0;const d=await r.json();if(!Array.isArray(d))return 0;const have=new Set(roster.map(x=>x.code));let n=0;d.forEach(x=>{if(x&&x.code&&x.ln&&!have.has(x.code)){roster.push({g:'',ln:x.ln,fn:'',no:x.no,sec:x.sec,code:x.code,k:x.code});n++}});if(n)S('roster',roster);return n}catch(e){return 0}}
-const me=()=>prof.key||'guest',K=id=>me()+'#'+id,pk=(k,id)=>{const p=prog[k+'#'+id];return p?Math.min(100,p.ok*20):0},pct=id=>pk(me(),id);
-const stat=k=>({m:Math.round(L.reduce((s,e)=>s+pk(k,e.id),0)/L.length),d:Object.keys(locks).filter(x=>x.startsWith(k+'#')).length});
-function nav(){$('#nav').innerHTML=TABS.filter(t=>t[0]!=='tests'||(prof.name&&modeOf()==='B')).map(t=>`<button data-a="go" data-v="${t[0]}" class="${V===t[0]||(V==='week'||V==='quiz')&&t[0]==='weeks'||V==='test'&&t[0]==='tests'?'on':''}" ${prof.name||t[0]==='home'?'':'disabled'}>${t[1]}</button>`).join('')}
-function home(){const m=stat(me()).m;return`<div class="panel"><div class="hero"><img src="logo.png" onerror="this.onerror=null;this.src='icons/logo.png'" alt="MVTS@11 EXP^2 logo" width="120" height="120"><div><h2 style="margin:0">Who is learning today?</h2><span class="small muted">${E(cfg.sec)}</span></div></div><label for="nm">Student Code</label><input id="nm" value="${E(prof.code||'')}" placeholder="e.g., 11ASSHLASTNAME" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="small muted">Class number + section + last name, no spaces. Example: <b>11ASSHLASTNAME</b>. Keep your code private: do not share it with classmates.</p><label for="nk0">Nickname for the leaderboard (optional)</label><input id="nk0" value="${E(nick())}" maxlength="14" placeholder="Not your real name" autocomplete="off"><p class="small muted">Other learners see only your nickname, never your code or name.</p><p class="small muted">By continuing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</p><p><button class="p" data-a="save">${prof.name?'Switch learner':'Continue'}</button><span class="fb" id="msg"></span></p></div>${prof.name?`<div class="panel"><h3>${E(prof.name)}</h3><div class="bar big"><i style="width:${m}%"></i></div><p><b>${m}%</b> overall progress · ${stat(me()).d} of ${L.length} check-ups done</p><p><b>Level ${lv().n}: ${lv().t}</b> · ${xp[me()]||0} XP</p><div class="bar"><i style="width:${(xp[me()]||0)%100}%"></i></div><label for="nk">Your leaderboard nickname (optional)</label><input id="nk" value="${E(nick())}" maxlength="14" placeholder="Not your real name"><p><button class="s" data-a="nick">Save nickname</button> <button class="p" data-a="go" data-v="weeks">Go to lessons</button></p></div>`:''}`}
-function results(){const ls=L.filter(e=>e.t===TERM),m=Math.round(ls.reduce((a,e)=>a+pct(e.id),0)/ls.length);
-return termTabs()+`<div class="panel"><h2>${E(prof.name)}</h2><div class="bar big"><i style="width:${m}%"></i></div><p><b>${m}%</b> progress in the ${E(TN[TERM])}</p></div><div class="panel"><h3>${TN[TERM]}</h3>${ls.map(e=>{const lk=locks[K(e.id)];return`<div style="margin:10px 0"><span class="small"><b>${e.lab}</b> ${E(e.title)}</span><div class="bar"><i style="width:${pct(e.id)}%"></i></div><span class="small muted">Practice ${pct(e.id)}% · Check-up ${lk?lk.score+'/'+(lk.total||NQ):'not taken'}</span></div>`}).join('')}${modeOf()==='B'?['DX','EX'].map(kd=>{const lk=tlocks['T'+TERM+kd];return`<div style="margin:10px 0"><span class="small"><b>${TESTS[kd].name}</b></span><br><span class="small muted">${lk?lk.score+'/'+lk.total:'not taken'}</span></div>`}).join(''):''}</div>`}
-function parseCSV(t){const rows=[];let r=[],c='',q=0;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
-function dl(rows,n){const c='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.download=n;a.click()}
-function rexp(){dl([['Student Code','No.','Section','Gender','Last Name','First Name','Mastery %','Check-ups done'],...roster.map(x=>{const q=stat(x.k);return[x.code,x.no,x.sec,x.g,x.ln,x.fn,q.m,q.d]})],'MVTS_G11_Math_Roster_Progress.csv')}
-function admin(){if(!tOpen)return`<div class="panel"><h3>Teacher access</h3><label for="pin">Teacher code</label><input id="pin" type="password" autocomplete="off" autocapitalize="off"><p><button class="p" data-a="unlock">Open</button><span class="fb" id="msg"></span></p></div>`;
-const un=recs.filter(r=>!r.sent).length,secs=[...new Set(roster.map(x=>x.sec))].sort().filter(x=>isSuper()||!(tUser&&tUser.secs.length)||tUser.secs.includes(x));return`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Teacher tools <span class="mbadge">${E(tUser?tUser.name||tUser.role:"")} · ${tUser?tUser.role:""}</span></h3><button class="s" data-a="lockadm">Lock</button></div>
-<div class="grid" style="margin:12px 0"><div class="tile"><b>${roster.length}</b>Students</div><div class="tile"><b>${recs.length}</b>Check-ups on this device</div><div class="tile"><b>${un}</b>Waiting to send</div></div>
-<p><button class="p" data-a="pull">Sync lessons</button><button class="s" data-a="push">Send results</button><button class="s" data-a="csv">Results CSV</button><button class="s" data-a="rexp">Class progress CSV</button></p><span class="fb" id="msg"></span>
-<details><summary><b>Class rosters (${secs.length} section${secs.length===1?'':'s'})</b></summary><p class="small muted">Upload one CSV per section. Columns: No., Gender, Last Name, First Name (a header row is fine). Student Code = No. + section + last name, e.g. 11ASSHLASTNAME. Uploading a section again replaces it.</p>
-<label for="rsec">Section</label><input id="rsec" placeholder="e.g., ASSH4" autocomplete="off"><label for="imp">Roster CSV</label><input id="imp" type="file" accept=".csv,text/csv">
-<p>${secs.map(sc=>`<span class="small"><b>${E(sc)}</b> · ${roster.filter(x=>x.sec===sc).length} <button class="d" data-a="delsec" data-s="${E(sc)}">Remove</button></span> `).join('')||'<span class="small muted">No rosters yet.</span>'}</p>
-<p><button class="s" data-a="rjexp">Export roster.json</button></p><p class="small muted">Put roster.json next to index.html in GitHub so learners' phones can check their codes. It holds only section, number and last name.</p>
-<div class="tw"><table><tr><th>Code</th><th>Student</th><th style="min-width:110px">Progress</th><th>Check-ups</th></tr>${roster.filter(x=>isSuper()||!(tUser&&tUser.secs.length)||tUser.secs.includes(x.sec)).map(x=>{const s=stat(x.k);return`<tr><td class="small">${E(x.code)}</td><td>${E(x.ln)}${x.fn?', '+E(x.fn):''}</td><td><div class="bar"><i style="width:${s.m}%"></i></div><span class="small">${s.m}%</span></td><td>${s.d}/${L.length}</td></tr>`}).join('')||'<tr><td colspan="4">Import a roster to begin.</td></tr>'}</table></div></details>
-<details><summary><b>Check-up results</b></summary><div class="tw"><table><tr><th>Name</th><th>Lesson</th><th>Score</th><th>Sent</th></tr>${recs.map(r=>`<tr><td>${E(r.name)}</td><td>${E(r.title)}</td><td>${r.score}/${r.total}</td><td>${r.sent?'yes':'queued'}</td></tr>`).join('')||'<tr><td colspan="4">None yet.</td></tr>'}</table></div><button class="s no-print" data-a="print">Print</button></details>
-<details><summary><b>Lesson type · ${MN[modes.default==='B'?'B':'A']} by default</b></summary>${typePanel()}</details>
-<details><summary><b>Videos, slides and PDFs</b></summary>${linkTools()}</details>
-${isSuper()?`<details><summary><b>Teachers</b></summary>${teachersPanel()}</details>`:''}
-${isSuper()?`<details><summary><b>Settings</b></summary>${drive()}<p><button class="s" data-a="lbexp">Export leaderboard.json</button></p></details>`:''}</div>`}
+/* Register service worker if present */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  });
+}
 
-/* ---------- View Notes: slides, handouts, videos ---------- */
-const yid=u=>{const m=/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u||'');return m&&m[1]};
-const lk=a=>[].concat(a||[]).map(x=>typeof x==='string'?{title:x.split('/').filter(Boolean).pop()||'Open link',url:x}:x).filter(x=>x&&/^https?:/i.test(x.url));
-function notes(e){const pk=PK(e.id)||{},my=[...(sv[e.id]||[]),...(vids[e.id]||[]),...(rvids[e.id]||[]),...(BV[e.id]||[])],ty=k=>my.filter(x=>x.k===k),
-isS=f=>/\.pptx?$/i.test(f.name)||/presentation/.test(f.mimeType||''),isP=f=>/\.pdf$/i.test(f.name)||f.mimeType==='application/pdf',
-fl=files.filter(f=>(assign[f.id]===e.id||!assign[f.id]&&new RegExp('^T'+e.t+'W'+e.w+'(?![0-9])','i').test(f.name))&&!/\.json$/i.test(f.name)),
-dd=f=>({title:f.name,url:/presentation/.test(f.mimeType||'')?'https://docs.google.com/presentation/d/'+f.id+'/export/pptx':'https://drive.google.com/uc?export=download&id='+encodeURIComponent(f.id)}),tag='T'+e.t+'W'+e.w,
-sl=[...fl.filter(isS).map(dd),...lk(pk.slides),...ty('s')],pd=[...fl.filter(isP).map(dd),...lk(pk.pdf),...ty('p')],
-ot=fl.filter(f=>!isS(f)&&!isP(f)).map(dd),vd=[...lk(pk.video||pk.yt),...ty('v')],
-dlist=(a,h)=>a.length?a.map(x=>`<div class="row"><a href="${E(x.url)}" target="_blank" rel="noopener" download>${E(x.title)}</a></div>`).join(''):`<p class="small muted">Placeholder: nothing uploaded yet. ${h}</p>`;
-return`<div class="panel"><button class="p" data-a="notes" aria-expanded="false" aria-controls="notes">View Notes</button><div id="notes" class="hidden nl">${ref(e)}<h3>Slides</h3>${dlist(sl,'Add '+tag+'-slides.pptx to the Drive folder.')}<h3>PDF handouts</h3>${dlist(pd,'Add '+tag+'-handout.pdf to the Drive folder.')}${ot.length?'<h3>Other files</h3>'+dlist(ot,''):''}<h3>Videos</h3>${vd.length?vd.map(v=>{const y=yid(v.url),pl=(/[?&]list=(PL[\w-]{16,})/.exec(v.url)||[])[1];return`<div class="row"><a href="${E(v.url)}" target="_blank" rel="noopener">${E(v.title)}</a>${y||pl?`<button class="s" data-a="yt" data-y="${y||''}" data-l="${pl||''}">Watch here</button>`:''}</div>`}).join(''):`<p class="small muted">Placeholder: no video yet. Add a link in the video links sheet, row ${tag}.</p>`}<div id="ytbox"></div><p class="small muted">Downloads and videos need internet. Your lesson practice still works offline.</p></div></div>`}
+/* How-to-install link */
+document.addEventListener('click',ev=>{
+  if(ev.target.id==='howinst'){
+    ev.preventDefault();
+    alert('To install this app:\n\n1. Open it in Chrome, Edge, or Safari.\n2. Tap the browser menu (⋮ or Share).\n3. Choose "Add to Home screen" or "Install app".\n4. Confirm.\n\nOnce installed, the app works fully offline. Submissions made offline are queued and uploaded automatically when you reconnect.');
+  }
+});
 
-/* ---------- Quick reference, XP, nickname, leaderboard ---------- */
-const F={wage:['Wages are pay for work done: hours × rate, plus overtime and allowances, minus deductions.','Gross pay = regular pay + overtime pay','Overtime pay = hours × hourly rate × 1.25','Net pay = gross pay − deductions'],
-pct:['A percentage change compares the change to the original amount.','Percent change = (new − old) ÷ old × 100','Sale price = price × (1 − discount rate)','Price with VAT = price × 1.12'],
-seq:['A sequence is an ordered list of numbers that follows a rule.','Arithmetic: aₙ = a₁ + (n − 1)d','Geometric: aₙ = a₁ · rⁿ⁻¹'],
-ser:['A series is the sum of the terms of a sequence.','Arithmetic: Sₙ = n/2 [2a₁ + (n − 1)d]','Geometric: Sₙ = a₁(1 − rⁿ)/(1 − r)'],
-fin:['Savings that grow by a fixed amount each period form an arithmetic series.','Sₙ = n/2 [2a₁ + (n − 1)d]'],
-conv:['Conversion changes the unit without changing the quantity.','km/h ÷ 3.6 = m/s','1 km = 1000 m; 1 m = 100 cm'],
-vol:['Volume is the space inside a solid; capacity is how much it holds.','Cylinder: V = πr²h','1 m³ = 1000 L'],
-scale:['A scale compares a map or drawing length to the real length.','Actual = map distance × scale denominator','100 000 cm = 1 km'],
-temp:['Celsius and Fahrenheit measure the same heat on different scales.','°F = 9/5 °C + 32','°C = 5/9 (°F − 32)'],
-fare:['A piecewise function uses a different rule on different intervals of x.','First find which interval the input belongs to','Then use only that rule'],
-mean:['Central tendency describes the typical value of a data set.','Mean = Σx ÷ n','Median = middle value; mode = most frequent value'],
-trig:['Trigonometric ratios compare the sides of a right triangle.','sin θ = opp/hyp; cos θ = adj/hyp; tan θ = opp/adj','Area = ½ ab sin C'],
-area:['Area measures the surface inside a shape; perimeter measures the distance around it.','Rectangle: A = lw; P = 2(l + w)','Cost = quantity × price per unit'],
-ev:['A random variable assigns a number to each outcome of an experiment.','E(X) = Σ x·P(x)','Var(X) = Σ x²·P(x) − [E(X)]²'],
-z:['A z-score tells how many standard deviations a value is from the mean.','z = (x − μ)/σ','x = μ + zσ'],
-slovin:['A sample is a part of the population chosen to represent it.','n = N / (1 + Ne²)','Always round up to the next whole number'],
-ci:['Compound interest is earned on the principal and on earlier interest.','F = P(1 + j/m)^(mt)','Interest = F − P'],
-ann:['An annuity is a series of equal payments made at equal time intervals.','F = R[((1 + i)ⁿ − 1)/i]','PV = R[(1 − (1 + i)⁻ⁿ)/i]'],
-loan:['Amortization pays off a loan with equal periodic payments.','R = P·i / (1 − (1 + i)⁻ⁿ)'],
-tt:['A hypothesis test checks a claim about a population using sample evidence.','t = (x̄ − μ)/(s/√n)','Reject H₀ when |t| is greater than the critical value'],
-r:['Correlation describes how strongly two variables move together.','r near +1 or −1: strong; near 0: weak','Line of best fit: y = a + bx'],
-logic:['A proposition is a statement that is either true or false.','p ∧ q is true only when both are true','p → q is false only when p is true and q is false','p ↔ q is true when p and q have the same truth value']};
-const ref=e=>{const r=F[e.g];return r?`<div class="callout good"><b>In short</b><p style="margin:6px 0">${E(r[0])}</p>${r.slice(1).map(x=>`<div class="math">${E(x)}</div>`).join('')}</div>`:''};
-const nick=()=>nicks[me()]||'',addXP=n=>{const b0=lv().n;xp[me()]=(xp[me()]||0)+n;S('xp',xp);if(lv().n>b0)setTimeout(()=>reward('great','Level '+lv().n+': '+lv().t),900)},lv=()=>{const n=Math.floor((xp[me()]||0)/100)+1;return{n,t:['Rookie','Solver','Analyst','Strategist','Master'][Math.min(4,n-1)]}};
-function lboard(){const m=new Map();Object.keys(xp).forEach(k=>{if(nicks[k])m.set(nicks[k],Math.max(m.get(nicks[k])||0,xp[k]))});board.forEach(r=>m.set(r.nick,Math.max(m.get(r.nick)||0,r.xp)));const rows=[...m].sort((a,b)=>b[1]-a[1]).slice(0,10),mine=nick();
-window.__top=!!mine&&rows.slice(0,3).some(r=>r[0]===mine);return`<div class="panel"><h2>Leaderboard · Top stars</h2><p class="small muted">Only nicknames are shown. +10 XP per correct practice answer, +20 XP per correct check-up item.</p>${rows.length?rows.map((r,i)=>`<div class="lb ${r[0]===mine?'me':''} ${i<3?'top top'+(i+1):''}"><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b><span>${E(r[0])}</span><b>${r[1]} XP</b></div>`).join(''):'<p class="muted">No scores yet. Set a nickname on Home and start practising.</p>'}${mine?'':'<div class="callout">Set a nickname on Home to join the board.</div>'}</div>`}
-
-/* ---------- Course library, built-in videos, linking tools ---------- */
-const BV={};['2-7','2-8','2-9','2-10'].forEach(i=>BV[i]=[{k:'v',title:'Term 2 reviewer, weeks 7–10 (Native man Math tutorial)',url:'https://www.youtube.com/watch?v=2FeAn9FdEYM'}]);
-function weeks(){return weeks_o()+`<div class="panel"><h3>Course files</h3><p class="small muted">Browse the shared Drive folder (needs internet).</p><button class="s" data-a="lib">Browse Drive folder</button> <a class="small" href="https://drive.google.com/drive/folders/${E(cfg.lib)}" target="_blank" rel="noopener">Open in Drive</a> <span class="fb" id="msg"></span><div id="libf"></div></div>`}
-function linkTools(){const op=x=>`<option value="${x.id}">T${x.t} ${x.lab}: ${E(x.title)}</option>`,
-asg=files.length?files.map(f=>`<div class="row"><span class="small" style="flex:1;min-width:140px">${E(f.name)}</span><select data-asg="${E(f.id)}" style="max-width:200px"><option value="">Auto</option>${L.map(x=>`<option value="${x.id}" ${assign[f.id]===x.id?'selected':''}>T${x.t} ${x.lab}: ${E(x.title)}</option>`).join('')}</select></div>`).join(''):'<p class="small muted">No Drive files loaded yet. Sync with an API key, or add links below.</p>';
-const mine=Object.keys(vids).flatMap(l=>vids[l].map((x,i)=>`<div class="row"><span class="small" style="flex:1">${E(l)} · ${({v:'Video',s:'Slides',p:'PDF'})[x.k]} · ${E(x.title)}</span><button class="d" data-a="delvid" data-l="${E(l)}" data-i="${i}">Remove</button></div>`)).join('');
-return`<h4>Assign Drive files to lessons</h4>${asg}<h4>Add a link</h4><label for="vl">Lesson</label><select id="vl">${L.map(op).join('')}</select><label for="vk">Type</label><select id="vk"><option value="v">Video (YouTube)</option><option value="s">Slides</option><option value="p">PDF handout</option></select><label for="vt">Title</label><input id="vt"><label for="vu">Link (YouTube or Drive share link)</label><input id="vu" placeholder="https://…"><p><button class="p" data-a="addvid">Add link</button><button class="s" data-a="lkexp">Export links.json</button></p><p class="small muted">Links you add stay on this device. Export links.json and upload it to the Drive folder so students get them after a sync.</p>${mine}`}
-
-/* ---------- Video links from a Google Sheet (no JSON editing) ---------- */
-async function pullSheet(){if(!cfg.sheet||!navigator.onLine)return'';const id=encodeURIComponent(cfg.sheet),g=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
-try{let txt;try{txt=await g('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv')}catch(e){txt=await g('https://docs.google.com/spreadsheets/d/'+id+'/export?format=csv')}
-const o={};let n=0;parseCSV(txt).forEach(r=>{const m=/^\s*T([123])\s*W\s*(\d+)/i.exec(r[0]||'');if(!m)return;const e=L.filter(x=>x.t===+m[1]&&x.w<=+m[2]).pop();if(!e)return;
-r.slice(1).forEach(c=>(c.match(/https?:\/\/[^\s,;"]+/g)||[]).forEach(u=>{const k=yid(u)?'v':/presentation|\.pptx?(\?|$)/i.test(u)?'s':/\.pdf(\?|$)/i.test(u)?'p':'v',a=o[e.id]=o[e.id]||[];a.push({k,title:({v:'Video',s:'Slides',p:'PDF handout'})[k]+' '+(a.filter(z=>z.k===k).length+1),url:u});n++}))});
-sv=o;S('sv',sv);return'Video sheet synced: '+n+' link(s). '+await pullLessons()}catch(x){return'Video sheet not reachable ('+x.message+'). Check that it is shared as Anyone with the link.'}}
-
-/* ---------- Lesson questions from a Google Sheet tab ---------- */
-const PK=id=>{const a=packs[id],b=sp[id];if(!a&&!b)return;return{title:(b&&b.title)||(a&&a.title),intro:(b&&b.intro)||(a&&a.intro),items:[...((a&&a.items)||[]),...((b&&b.items)||[])],slides:a&&a.slides,pdf:a&&a.pdf,video:a&&(a.video||a.yt)}};
-async function pullLessons(){const id=cfg.lsheet||cfg.sheet;if(!id)return'';try{const r=await fetch('https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(cfg.ltab||'Lessons'));if(!r.ok)throw Error(r.status);const o={};let n=0;
-parseCSV(await r.text()).forEach(c=>{const m=/^\s*T([123])\s*W\s*(\d+)/i.exec(c[0]||'');if(!m)return;const e=L.filter(x=>x.t===+m[1]&&x.w<=+m[2]).pop();if(!e)return;const p=o[e.id]=o[e.id]||{title:'',intro:'',items:[]},tx=i=>(c[i]||'').trim(),q=tx(3),a=tx(4);
-if(tx(1)&&!/^https?:/i.test(tx(1)))p.title=tx(1);if(tx(2)&&!/^https?:/i.test(tx(2)))p.intro=tx(2);if(!q||!a||/^https?:/i.test(q))return;
-const isN=/^[₱\s]*-?[\d,]*\.?\d+\s*%?$/.test(a);p.items.push({q,a:isN?parseFloat(a.replace(/[₱,\s%]/g,'')):a,u:tx(5),s:tx(6)||'Ask your teacher for the worked solution.',ins:tx(7)});n++});
-sp=Object.fromEntries(Object.entries(o).filter(([k,v])=>v.items.length||v.title||v.intro));S('sp',sp);return n+' teacher question(s) synced.'}catch(x){return'Lessons tab not reachable.'}}
-/* ---------- Drive sync ---------- */
-async function pull(){if(!navigator.onLine)return msg('Offline — using the saved copy.');const sm=await pullSheet();if(!cfg.key)return msg(sm||'Add the Sheet ID in Settings and go online.');
-try{const u='https://www.googleapis.com/drive/v3/files',k='&key='+encodeURIComponent(cfg.key);msg('Syncing…');
-files=[];const q=[cfg.folder,cfg.lib].filter(Boolean);while(q.length&&files.length<600){const fo=q.shift(),l=await(await fetch(u+'?q='+encodeURIComponent(`'${fo}' in parents and trashed=false`)+'&pageSize=200&fields=files(id,name,mimeType)'+k)).json();if(l.error)throw Error(l.error.message);for(const x of l.files||[])x.mimeType==='application/vnd.google-apps.folder'?q.push(x.id):files.push(x)}let n=0;for(const f of files){if(/^links\.json$/i.test(f.name)){try{rvids=await(await fetch(u+'/'+f.id+'?alt=media'+k)).json();S('rvids',rvids)}catch(x){}}if(/^leaderboard\.json$/i.test(f.name)){try{board=(await(await fetch(u+'/'+f.id+'?alt=media'+k)).json()).rows||[];S('board',board)}catch(x){}}const m=/^T([123])W(\d+)(?:-\d+)?\.json$/i.exec(f.name);if(m){packs[m[1]+'-'+m[2]]=await(await fetch(u+'/'+f.id+'?alt=media'+k)).json();n++}}
-lastSync=new Date().toLocaleString();S('files',files);S('packs',packs);S('sync',lastSync);msg('Done: '+n+' lesson pack(s), '+files.length+' file(s).');}catch(x){msg('Sync failed: '+x.message)}}
-async function push(){if(!cfg.hook)return msg('Add the Apps Script URL first.');if(!navigator.onLine)return msg('Offline — results stay queued.');let n=0;
-for(const r of recs)if(!r.sent){try{await fetch(cfg.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(r)});r.sent=1;n++}catch(x){break}}S('recs',recs);msg(n+' result(s) sent.');if(V==='teacher')draw()}
-/* ---------- Events ---------- */
-function draw(){if(!prof.name&&V!=='home')V='home';nav();$('#adm').classList.toggle('hidden',!ADM);$('#admbtn').setAttribute('aria-expanded',ADM);if(ADM)$('#adm').innerHTML=admin();{const ap=$('#app');ap.innerHTML={home,weeks,week,quiz,results,board:lboard,tests,test}[V]();ap.classList.remove('fx');void ap.offsetWidth;ap.classList.add('fx')}pbar();if(V==='board'&&window.__top&&!sessionStorage.getItem('topx')){try{sessionStorage.setItem('topx','1')}catch(e){}setTimeout(()=>reward('top','Top stars!'),450)}if(!ADM)window.scrollTo(0,0)}
-function netBadge(){$('#net').textContent=navigator.onLine?'Online':'Offline mode'}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,e=W&&byId(W);
-if(a==='go'){V=b.dataset.v;draw()}
-else if(a==='term'){TERM=+b.dataset.t;S('term',TERM);draw()}
-else if(a==='open'){W=b.dataset.id;item=null;V='week';draw()}
-else if(a==='save'){const raw=NC($('#nm').value);if(!raw)return msg('Please type your Student Code.');let q=roster.find(x=>x.code===raw);if(!q&&/^\d[A-Z]/.test(raw))q=roster.find(x=>x.code==='0'+raw);
-if(!q&&roster.length)return msg('Code not found. Check your class number, section and last name.');
-const n=q?(q.fn?q.fn+' '+q.ln:q.ln):raw,k=q?q.code:raw;prof={name:n,key:k,sec:q?q.sec:cfg.sec,code:k};S('prof',prof);const nk0=($('#nk0')||{}).value;if(nk0&&nk0.trim()){const v=nk0.trim();if(!/^[\w .\-]{3,14}$/.test(v))return msg('Nickname: use 3 to 14 letters, numbers or spaces.');if(Object.keys(nicks).some(x=>x!==k&&nicks[x].toLowerCase()===v.toLowerCase()))return msg('That nickname is taken on this device.');nicks[k]=v;S('nicks',nicks)}V='weeks';draw()}
-else if(a==='new'){nextItem(e);draw()}
-else if(a==='hint')$('#sol').classList.remove('hidden');
-else if(a==='check'){const v=$('#ans').value;if(!v.trim())return msg('');const g=ok(item,v),p=prog[K(e.id)]=prog[K(e.id)]||{ok:0,tried:0};p.tried++;if(g){p.ok++;SR++;addXP(10+(SR>=3?5:0))}else SR=0;S('prog',prog);item._t=1;item._a=(item._a||0)+1;{const hb=document.querySelector('[data-a="hint"]');if(hb)hb.classList.remove('hidden')}if(g)reward(SR>=3?'great':'ok');else{reward(item._a>1?'bad':'try');shake($('#ans'))}$('#fb').className='fb '+(g?'ok':'no');$('#fb').textContent=g?'Correct! '+(SR>=3?'Streak: '+SR+' in a row. ':'')+'Try a new problem.':'Not yet. Re-read the situation, then try again or open the solution.';if(g)$('#sol').classList.remove('hidden')}
-else if(a==='quiz'){V='quiz';draw()}
-else if(a==='submit'){if(!prof.name){V='home';return draw()}const seed=window.__seed,mode=window.__qmode||'A',its=quizItems(e,seed,mode),qp=window.__qp||{},ans=its.map((it,k)=>it.mc?(qp[k]===undefined?'':qp[k]):($('#q'+k).value||'').trim());
-if(ans.some(x=>x===''))return msg('Answer every item before submitting.');if(!confirm('Submit now? You cannot change or resubmit.'))return;
-let gain=0;const score=its.filter((it,k)=>{const g=it.mc?ans[k]===it.mc.c:ok(it,ans[k]);if(g)gain+=it.mc?10:20;return g}).length;
-locks[K(e.id)]={seed,ans,score,at:new Date().toISOString(),mode,total:its.length};S('locks',locks);
-addXP(gain);recs.push({nick:nick(),xp:xp[me()]||0,key:me(),name:prof.name,sec:prof.sec,week:e.id,title:TN[e.t]+' '+e.lab+': '+e.title,score,total:its.length,mode,at:locks[K(e.id)].at,sent:0});S('recs',recs);window.__seed=0;window.__qmode=0;window.__qp={};draw();push();{const pc=score/its.length;setTimeout(()=>reward(pc>=.9?'top':pc>=.75?'great':'keep'),300)}}
-else if(a==='tstart'||a==='tview'){const c=b.dataset.c;TP={code:c,t:+c[1],kd:c.slice(2)};V='test';draw()}
-else if(a==='tpick'){const st=tprog[TP.code];if(!st||tlocks[TP.code])return;st.picks[+b.dataset.k]=+b.dataset.j;S('tprog',tprog);document.querySelectorAll('[data-a="tpick"][data-k="'+b.dataset.k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const n=testItems(TP.t,TP.kd,st.seed).length;$('#tsum').textContent=Object.keys(st.picks).length+' of '+n+' answered';pbar()}
-else if(a==='tnext'){tprog[TP.code].page++;S('tprog',tprog);draw()}
-else if(a==='tprev'){tprog[TP.code].page=Math.max(0,tprog[TP.code].page-1);S('tprog',tprog);draw()}
-else if(a==='tback'){V='tests';draw()}
-else if(a==='tsubmit'){const st=tprog[TP.code],items=testItems(TP.t,TP.kd,st.seed),left=items.length-Object.keys(st.picks).length;if(!confirm((left?left+' item(s) are unanswered and will count as wrong. ':'')+'Submit now? You cannot retake this test.'))return;
-const sk={};let score=0,gain=0;items.forEach((it,k)=>{const g=st.picks[k]===it.mc.c,n=it.sk||'General';sk[n]=sk[n]||[0,0];sk[n][1]++;if(g){score++;sk[n][0]++}});gain=score*TESTS[TP.kd].xp;
-tlocks[TP.code]={seed:st.seed,picks:st.picks,score,total:items.length,at:new Date().toISOString(),sk};S('tlocks',tlocks);delete tprog[TP.code];S('tprog',tprog);addXP(gain);
-recs.push({nick:nick(),xp:xp[me()]||0,key:me(),name:prof.name,sec:prof.sec,week:'T'+TP.t+'-'+TP.kd,title:TN[TP.t]+' '+TESTS[TP.kd].name,score,total:items.length,mode:'B',at:tlocks[TP.code].at,sent:0});S('recs',recs);draw();push();{const pc=score/items.length;setTimeout(()=>reward(pc>=.9?'top':pc>=.75?'great':'keep'),300)}}
-else if(a==='qpick'){setTimeout(pbar,0);const k=+b.dataset.k,j=+b.dataset.j;(window.__qp=window.__qp||{})[k]=j;document.querySelectorAll('[data-a="qpick"][data-k="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
-else if(a==='mcp'){const st=mcs[e.id],k=+b.dataset.k,j=+b.dataset.j;if(!st||st.picks[k]>=0)return;st.picks[k]=j;const it=st.items[k],g=j===it.mc.c,pr=prog[K(e.id)]=prog[K(e.id)]||{ok:0,tried:0};pr.tried++;if(g){pr.ok++;SR++;addXP(10)}else SR=0;S('prog',prog);
-$('#mcq'+k).outerHTML=mcBlock(st,k);if(g)reward(SR>=3?'great':'ok');else{reward('bad');shake($('#mcq'+k+' .opt.bad'))}const done=st.picks.filter(x=>x>=0).length,got=st.picks.filter((x,i)=>x===st.items[i].mc.c).length;$('#mcsum').textContent=done+'/5 answered · '+got+' correct'}
-else if(a==='mcnew'){mcs[e.id]=newMC(e);$('#mcpanel').outerHTML=mcPanel(e)}
-else if(a==='mpub'){(async()=>{if(!cfg.hook)return msg('Add the Results web-app URL in Settings first.');if(!tCode)return msg('Sign in again with your teacher code.');msg('Publishing…');
-const sec={},open={};mySecs().forEach(x=>{sec[x]=(modes.sections||{})[x]||'';open[x]=(modes.open||{})[x]||[]});
-try{await fetch(cfg.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'modes',code:tCode,modes:{default:isSuper()?(modes.default==='B'?'B':'A'):undefined,sections:sec,open}})})}catch(x){return msg('Could not reach the web app. Saved on this device only.')}
-await new Promise(r=>setTimeout(r,1500));const live=await fetchModes();msg(live&&mnorm(live)===mnorm(modes)?'Published ✔ Learners will get the new settings when they are online.':'Saved on this device only. Check that the Apps Script was updated and re-deployed, and that your code is on the teachers list.')})()}
-else if(a==='trefresh'){(async()=>{msg('Loading…');const ok=await pullTeachers();draw();msg(ok?'List updated.':'Could not read the teachers sheet. Share it as “Anyone with the link – Viewer”.')})()}
-else if(a==='tgen'){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>al[x%al.length]).join('');$('#tc').value=v.slice(0,5)+'-'+v.slice(5)}
-else if(a==='tadd'){(async()=>{const name=$('#tn').value.trim(),code=$('#tc').value.trim(),role=$('#tr').value,secs=$('#ts').value.trim();if(!name||code.length<8)return msg('Enter a name and a code of at least 8 characters.');const hash=await sha(code);
-const row=[name,hash,role,secs,'Y'].join('\t');msg('Adding…');try{await fetch(cfg.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'teacher',code:tCode,name,hash,role,sections:secs})})}catch(x){}
-await new Promise(r=>setTimeout(r,2200));await pullTeachers();const ok=teachers.some(t=>t.code===hash);$('#trow').innerHTML=ok?'<div class="callout good">Added ✔ Give this code to '+E(name)+' now: <b>'+E(code)+'</b></div>':'<div class="callout">Could not confirm. If the Apps Script is not updated yet, paste this row into the teachers sheet (columns: name, code hash, role, sections, active):<pre style="white-space:pre-wrap;word-break:break-all">'+E(row)+'</pre></div>';msg('')})()}
-
-
-else if(a==='unlock'){(async()=>{const code=($('#pin').value||'').trim();if(!code)return msg('Enter your teacher code.');msg('Checking…');const u=await tLogin(code);if(!u)return msg(teachers.length?'Code not recognized.':'Could not load the teachers list. Check your internet and that the sheet is shared.');tUser=u;tCode=code;tOpen=true;draw()})()}
-else if(a==='csv'){const rows=[['Name','Section','Lesson','Score','Total','Type','Submitted'],...recs.map(r=>[r.name,r.sec,r.title,r.score,r.total,MN[r.mode||'A'],r.at])];const c=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),l=document.createElement('a');l.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));l.download='MVTS_Grade11_Math_Results.csv';l.click()}
-else if(a==='adm'){ADM=!ADM;draw()}else if(a==='rexp')rexp();else if(a==='delsec'){const sc=b.dataset.s;if(confirm('Remove all students of '+sc+' from this device?')){roster=roster.filter(x=>x.sec!==sc);S('roster',roster);draw()}}else if(a==='rjexp'){const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(roster.map(x=>({no:x.no,sec:x.sec,ln:x.ln,code:x.code})))],{type:'application/json'}));a2.download='roster.json';a2.click()}else if(a==='lockadm'){tOpen=false;tUser=null;tCode='';draw()}else if(a==='notes'){const n=$('#notes');n.classList.toggle('hidden');b.setAttribute('aria-expanded',!n.classList.contains('hidden'))}else if(a==='yt'){if(!navigator.onLine)return msg('Videos need internet.');$('#ytbox').innerHTML='<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+(b.dataset.y?b.dataset.y+(b.dataset.l?'?list='+b.dataset.l:''):'videoseries?list='+b.dataset.l)+'" allow="fullscreen; picture-in-picture" allowfullscreen title="Lesson video"></iframe></div>'}else if(a==='nick'){const v=$('#nk').value.trim();if(!/^[\w .\-]{3,14}$/.test(v))return msg('Use 3 to 14 letters, numbers or spaces.');if(Object.keys(nicks).some(k=>k!==me()&&nicks[k].toLowerCase()===v.toLowerCase()))return msg('That nickname is taken on this device.');nicks[me()]=v;S('nicks',nicks);draw()}else if(a==='lbexp'){const rows=[...board,...Object.keys(xp).filter(k=>nicks[k]).map(k=>({nick:nicks[k],xp:xp[k]}))],a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify({rows})],{type:'application/json'}));a2.download='leaderboard.json';a2.click()}else if(a==='lib'){if(!navigator.onLine)return msg('The folder needs internet.');$('#libf').innerHTML='<iframe src="https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(cfg.lib)+'#list" style="width:100%;height:420px;border:1px solid var(--line);border-radius:10px;margin-top:8px" title="Course files"></iframe>'}
-else if(a==='addvid'){let u=$('#vu').value.trim();if(!/^https?:\/\//i.test(u))return msg('Paste a full link starting with https://');const m=/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);if(m)u='https://drive.google.com/uc?export=download&id='+m[1];const l=$('#vl').value,k=$('#vk').value;vids[l]=(vids[l]||[]).concat({k,title:$('#vt').value.trim()||({v:'Video',s:'Slides',p:'PDF handout'})[k],url:u});S('vids',vids);draw();msg('Link added.')}
-else if(a==='delvid'){vids[b.dataset.l].splice(+b.dataset.i,1);S('vids',vids);draw()}
-else if(a==='lkexp'){const o={};[rvids,vids].forEach(v=>Object.keys(v).forEach(i=>o[i]=(o[i]||[]).concat(v[i])));const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a2.download='links.json';a2.click()}
-else if(a==='psheet'){pullSheet().then(r=>msg(r||'Add the sheet ID and go online.'))}else if(a==='pull')pull();else if(a==='push')push();else if(a==='print')window.print()});
-document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.asg){if(t.value)assign[t.dataset.asg]=t.value;else delete assign[t.dataset.asg];S('assign',assign)}if(t.id==='imp'&&t.files[0]){const sec=NC($('#rsec').value);if(!sec){t.value='';return msg('Type the section first (e.g., ASSH), then choose the file.')}if(!isSuper()&&tUser&&tUser.secs.length&&!tUser.secs.includes(sec)){t.value='';return msg('Your account can manage: '+tUser.secs.join(', ')+'.')}const rd=new FileReader();rd.onload=()=>{const rows=parseRoster(rd.result,sec);if(!rows.length)return msg('No students found. Columns: No., Gender, Last Name, First Name.');roster=roster.filter(x=>x.sec!==sec).concat(rows).sort((x,y)=>x.sec<y.sec?-1:x.sec>y.sec?1:x.no-y.no);S('roster',roster);draw();msg(rows.length+' students added to '+sec+'.')};rd.readAsText(t.files[0])}if(t.dataset.open){const[sc,cd]=t.dataset.open.split('|');modes.open=modes.open||{};const a0=new Set(modes.open[sc]||[]);t.checked?a0.add(cd):a0.delete(cd);modes.open[sc]=[...a0];S('modes',modes)}if(t.dataset.md){if(t.dataset.md==='default')modes.default=t.value==='B'?'B':'A';else{modes.sections=modes.sections||{};if(t.value)modes.sections[t.dataset.s]=t.value;else delete modes.sections[t.dataset.s]}S('modes',modes)}if(t.dataset.chk){chk[t.dataset.chk]=t.checked;S('chk',chk)}if(t.dataset.cfg){cfg[t.dataset.cfg]=t.value.trim();S('cfg',cfg)}});
-document.addEventListener('input',ev=>{if(V==='quiz'&&ev.target.closest('#app'))pbar()});
-document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='ans')document.querySelector('[data-a=check]').click()});
-addEventListener('online',()=>{netBadge();push();pullSheet();pullBank();pullModes()});addEventListener('offline',netBadge);
-netBadge();draw();pullSheet();pullBank();pullModes();pullRoster().then(n=>{if(n&&V==='home')draw()});
-
-/* ---------- Install as an app: service worker and the “Add to Home Screen” intro guide ---------- */
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-{const stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ua=navigator.userAgent,
-ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
-touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,inapp=/FBAN|FBAV|Instagram|Messenger|Line\//i.test(ua);
-let dip=null,tab=ios?'ios':'and',last=null;
-const GD='#f4b942',BL='#2463a6',svg=(l,b)=>`<svg viewBox="0 0 120 90" role="img" aria-label="${l}" width="120" height="90"><rect x="8" y="4" width="104" height="82" rx="11" fill="#fff" stroke="#9fb4cc" stroke-width="2"/>${b}</svg>`,
-halo=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${GD}" fill-opacity=".35" stroke="${GD}" stroke-width="2.5"/>`,
-row=(y,t,hl)=>`<rect x="16" y="${y}" width="88" height="16" rx="6" fill="${hl?'#fff3d1':'#f1f6fc'}" stroke="${hl?GD:'#dce5ef'}" stroke-width="${hl?2.5:1}"/><text x="38" y="${y+10.500}" font-size="6.600" font-family="Arial" font-weight="700" fill="#203047">${t}</text>`,
-I={
- browser:l=>svg(l,`<rect x="16" y="12" width="88" height="14" rx="7" fill="#eaf4ff"/><text x="60" y="22" font-size="7.5" font-family="Arial" text-anchor="middle" fill="${BL}">explainexplore</text><circle cx="60" cy="54" r="17" fill="${BL}"/><path d="M60 40l6 15-15 6 6-15z" fill="#fff"/>`),
- share:l=>svg(l,`<rect x="16" y="12" width="88" height="14" rx="7" fill="#eaf4ff"/><line x1="8" y1="62" x2="112" y2="62" stroke="#dce5ef" stroke-width="2"/>${halo(60,74,11)}<path d="M60 79V67M55.5 71l4.5-4.500 4.500 4.500M55 74h-2.500v8h15v-8H65" stroke="${BL}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
- add:l=>svg(l,row(14,'Copy')+row(34,'Add to Home Screen',1)+row(54,'Bookmark')+`<rect x="21" y="38" width="9" height="9" rx="2" fill="none" stroke="${BL}" stroke-width="1.500"/><path d="M25.500 40v5M23 42.500h5" stroke="${BL}" stroke-width="1.500"/>`),
- dots:l=>svg(l,`<rect x="16" y="12" width="70" height="14" rx="7" fill="#eaf4ff"/>${halo(97,19,9)}<circle cx="97" cy="14.500" r="1.800" fill="${BL}"/><circle cx="97" cy="19" r="1.800" fill="${BL}"/><circle cx="97" cy="23.500" r="1.800" fill="${BL}"/><rect x="24" y="40" width="72" height="8" rx="4" fill="#f1f6fc"/><rect x="24" y="56" width="52" height="8" rx="4" fill="#f1f6fc"/>`),
- install:l=>svg(l,row(14,'Share')+row(34,'Install app',1)+row(54,'Settings')+`<rect x="21" y="38" width="9" height="9" rx="2" fill="${BL}"/><path d="M25.500 40v4M23.500 42.500l2 2 2-2" stroke="#fff" stroke-width="1.300" fill="none"/>`),
- done:l=>svg(l,[...Array(8)].map((_,i)=>`<rect x="${18+(i%4)*22}" y="${i<4?16:62}" width="16" height="16" rx="4" fill="#dce5ef"/>`).join('')+`${halo(60,47,17)}<rect x="46" y="33" width="28" height="28" rx="7" fill="${BL}"/><image href="logo.png" x="46" y="33" width="28" height="28" preserveAspectRatio="xMidYMid slice" style="clip-path:inset(0 round 7px)"/>`)};
-const T={ios:[['browser','Open in Safari','Open this page in Safari. If you came from Facebook or Messenger, tap ⋯ and choose “Open in browser”.'],['share','Tap Share','iPhone: the square-with-arrow button at the bottom. iPad: top-right corner.'],['add','Add to Home Screen','Scroll the menu, tap “Add to Home Screen”, then tap “Add”.'],['done','Open the MVTS@11 EXP^2 icon','It opens full screen like an app and works offline.']],
-and:[['browser','Open in Chrome','Use Chrome. If you are inside Facebook or Messenger, tap ⋮ and choose “Open in Chrome”.'],['dots','Tap the menu','Tap the ⋮ (three dots) at the top right of Chrome.'],['install','Tap Install app','Choose “Install app” (or “Add to Home screen”), then tap “Install”.'],['done','Open the MVTS@11 EXP^2 icon','Find it on your Home Screen. It opens full screen and works offline.']]};
-const steps=k=>`<ol class="ia-steps">${T[k].map((s,i)=>`<li><span class="ia-n" aria-hidden="true">${i+1}</span><div class="ia-i">${I[s[0]](s[1])}</div><div class="ia-t"><b>${s[1]}</b><span>${s[2]}</span></div></li>`).join('')}</ol>`;
-function shut(m){const o=$('#ia');if(!o)return;if(m==='never')S('instx',1);else try{sessionStorage.setItem('iax','1')}catch(e){}o.remove();document.body.style.overflow='';if(last&&last.focus)last.focus()}
-function paint(){const o=$('#ia');if(!o)return;o.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));$('#ia-body').innerHTML=steps(tab);$('#ia-go').classList.toggle('hidden',!(dip&&tab==='and'))}
-function show(force){if(!force&&(stand||J('instx',0)||!touch))return;try{if(!force&&sessionStorage.getItem('iax'))return}catch(e){}if($('#ia'))return;last=document.activeElement;
-const o=document.createElement('div');o.id='ia';o.className='ia-ov no-print';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','ia-h');
-o.innerHTML=`<div class="ia"><button class="ia-x" data-ia="later" aria-label="Close">✕</button><div class="ia-hd"><img src="logo.png" onerror="this.onerror=null;this.src='icons/logo.png'" alt="" width="64" height="64"><div><h2 id="ia-h">Add MVTS@11 EXP^2 to your Home Screen</h2><p class="small muted" style="margin:4px 0 0">Use it like a real app: its own icon, full screen, and it works offline.</p></div></div>
-<div class="ia-tabs" role="group" aria-label="Choose your device"><button class="s" data-t="ios">iPhone / iPad</button><button class="s" data-t="and">Android</button></div>${inapp?'<div class="callout" style="margin:8px 0">You seem to be inside another app. Open this link in <b>Safari</b> (iPhone/iPad) or <b>Chrome</b> (Android) first.</div>':''}
-<div id="ia-body"></div><div class="ia-act"><button class="p hidden" id="ia-go" data-ia="go">Install now</button><button class="p" data-ia="later">Got it</button><button class="s" data-ia="never">Don’t show again</button></div></div>`;
-document.body.appendChild(o);document.body.style.overflow='hidden';paint();o.querySelector('.ia-act .p:not(.hidden)').focus({preventScroll:true});o.firstElementChild.scrollTop=0}
-document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-t],[data-ia],#howinst'),o=$('#ia');if(!t)return;if(t.id==='howinst'){ev.preventDefault();return show(true)}
-if(t.dataset.t&&o&&o.contains(t)){tab=t.dataset.t;return paint()}
-if(t.dataset.ia==='go'&&dip){dip.prompt();await dip.userChoice;dip=null;return shut('never')}
-if(t.dataset.ia)shut(t.dataset.ia)});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#ia'))shut('later')});
-document.addEventListener('click',ev=>{if(ev.target.id==='ia')shut('later')});
-addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();dip=ev;if(!ios)tab='and';paint()});
-addEventListener('appinstalled',()=>shut('never'));
-const hi=$('#howinst');if(hi&&stand)hi.parentElement.classList.add('hidden');
-if(touch&&!stand)setTimeout(()=>show(false),1200)}
-
-</script></body></html>
+boot();
+</script>
+</body></html>
