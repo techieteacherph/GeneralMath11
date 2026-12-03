@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#142b4a"><meta name="application-name" content="MVTS@11 EXP^2"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MVTS@11 EXP^2"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>MVTS@11 EXP^2 | Grade 11 General Mathematics Lab</title>
+<title>MVTS@11 EXP^2 by explainexplore | Grade 11 General Mathematics Lab</title>
 <style>
 :root{--navy:#142b4a;--blue:#2463a6;--sky:#eaf4ff;--gold:#f4b942;--ink:#203047;--muted:#64748b;--paper:#f5f8fc;--green:#16845b;--red:#bd3d42;--line:#dce5ef}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
@@ -73,7 +73,7 @@ body.has-pb{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 <nav><div class="wrap" id="nav"></div></nav>
 <section id="adm" class="wrap hidden"></section>
 <main class="wrap" id="app"></main>
-<footer>Molave Vocational Technical School · Owner: Sir Neljohn #techieTeacher explainexplore · Competencies follow the DepEd Grade 11 General Mathematics Budget of Work (updated April 8, 2026)<br><a href="privacy.html">Privacy Notice</a> · <a href="terms.html">Terms and Conditions</a><span> · <a href="#" id="howinst">How to install the app</a></span></footer>
+<footer>Molave Vocational Technical School · Owner: Sir Neljohn with Bestbuddy D6 (Deepseek) #techieTeacher explainexplore · Competencies follow the DepEd Grade 11 General Mathematics Budget of Work (updated April 8, 2026)<br><a href="privacy.html">Privacy Notice</a> · <a href="terms.html">Terms and Conditions</a><span> · <a href="#" id="howinst">How to install the app</a></span></footer>
 <div id="pbar" class="pbar hidden" role="status"></div>
 <script>
 const $=s=>document.querySelector(s),LS=localStorage,R=x=>Math.round(x*100)/100;
@@ -150,18 +150,82 @@ roster=roster.filter(x=>x.code);
 let V='home',TERM=J('term',1),W=null,item=null,tOpen=false,ADM=false,lastSync=J('sync','never');
 let modes=J('modes',{default:'A',sections:{},open:{}}),mcs={},bank=J('bank',[]),tlocks=J('tlocks',{}),tprog=J('tprog',{}),teachers=J('teachers',[]),tUser=null,tCode='',TP=null;
 const APP='MVTS@11 EXP^2',OWNER='Sir Neljohn #techieTeacher explainexplore',EMER='';
+
+/* ---------- Utilities ---------- */
 const byId=id=>L.find(e=>e.id===id);
+function K(id){return 'p_'+id}
+function PK(id){return packs[id]}
+function NC(s){return String(s||'').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'')}
+function pct(id){const p=prog[K(id)]||{};return Math.min(100,(p.ok||0)*20)}
+function lv(){const x=(xp.all||0);return{n:Math.floor(Math.sqrt(x/5))+1,x}}
+function XP(n){xp.all=(xp.all||0)+(n||1);S('xp',xp)}
 function mk(e,seed){const r=rng(seed);return G[e.g](r,(a,b)=>a+Math.floor(r()*(b-a+1)))}
 function nextItem(e){const p=(PK(e.id)||{}).items||[];item=p.length&&Math.random()<.4?p[Math.floor(Math.random()*p.length)]:mk(e,Math.random()*1e9|0)}
 function ok(it,v){v=String(v||'').trim();if(typeof it.a==='number'){const n=parseFloat(v.replace(/[₱,\s]/g,''));return Math.abs(n-it.a)<=Math.max(.02,Math.abs(it.a)*.002)}return v.toLowerCase()===String(it.a).toLowerCase()}
 function field(it,id){return typeof it.a!=='number'&&/^(true|false)$/i.test(it.a)?`<select id="${id}"><option value="">Choose…</option><option>True</option><option>False</option></select>`:`<input id="${id}" ${typeof it.a==='number'?'inputmode="decimal"':''} placeholder="Your answer${it.u?' ('+E(it.u)+')':''}" autocomplete="off">`}
 function msg(t){document.querySelectorAll('#msg').forEach(m=>m.textContent=t)}
+function parseCSV(txt){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'&&txt[i+1]==='"'){cur+='"';i++;}else if(c==='"'){q=false;}else{cur+=c;}}
+    else{if(c==='"'){q=true;}else if(c===','){row.push(cur);cur='';}else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}else if(c==='\r'){/*skip*/}else{cur+=c;}}}
+  if(cur||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+function notes(e){
+  const pk=PK(e.id);if(!pk)return'';
+  let h=`<div class="panel"><h3>📚 Lesson from your teacher</h3>`;
+  if(pk.title)h+=`<p><b>${E(pk.title)}</b></p>`;
+  if(pk.intro)h+=`<p>${E(pk.intro)}</p>`;
+  if(pk.links&&pk.links.length)h+=`<ul class="nl">${pk.links.map(l=>`<li class="row"><a href="${E(l.url)}" target="_blank" rel="noopener">${E(l.title||l.url)}</a></li>`).join('')}</ul>`;
+  if(pk.videos&&pk.videos.length)h+=pk.videos.map(v=>{
+    const id=String(v.url||'').match(/(?:youtu\.be\/|v=)([\w-]+)/)?.[1]||'';
+    return id?`<div class="vid"><iframe src="https://www.youtube.com/embed/${E(id)}" allowfullscreen loading="lazy"></iframe></div>`:'';
+  }).join('');
+  h+=`</div>`;return h;
+}
+
+/* ---------- Sync Queue (offline-first) ---------- */
+const SYNC_QUEUE_KEY='syncQueue';
+function getSyncQueue(){return J(SYNC_QUEUE_KEY,[])}
+function queueSync(op){const q=getSyncQueue();op.queuedAt=Date.now();op.id=op.id||('op_'+Date.now()+'_'+Math.random().toString(36).slice(2,8));q.push(op);S(SYNC_QUEUE_KEY,q);updateSyncBadge()}
+function dequeueSync(id){S(SYNC_QUEUE_KEY,getSyncQueue().filter(o=>o.id!==id));updateSyncBadge()}
+async function flushSyncQueue(){
+  const q=getSyncQueue();if(!q.length||!navigator.onLine)return;
+  const keep=[];
+  for(const op of q){
+    try{
+      const res=await fetch(cfg.hook,{method:'POST',body:JSON.stringify(op),headers:{'Content-Type':'text/plain;charset=utf-8'}});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      if(op.action==='submitResult'&&op.payload&&op.payload.at){
+        const i=recs.findIndex(r=>r.at===op.payload.at);
+        if(i>=0){recs[i].sent=1;}
+      }
+    }catch(e){keep.push(op);}
+  }
+  S(SYNC_QUEUE_KEY,keep);S('recs',recs);updateSyncBadge();
+  if(keep.length===0){lastSync=new Date().toISOString();S('sync',lastSync);if(V==='teacher')render();}
+}
+function updateSyncBadge(){
+  const b=$('#syncbadge');if(!b)return;
+  const n=getSyncQueue().length;
+  if(n>0){b.textContent='⏳ '+n+' pending';b.style.display='inline-block';}
+  else{b.style.display='none';}
+}
+window.addEventListener('online',()=>{updateNet();flushSyncQueue();});
+window.addEventListener('offline',updateNet);
+function updateNet(){
+  const n=$('#net');if(!n)return;
+  n.textContent=navigator.onLine?'🌐 Online':'📴 Offline';
+  n.style.background=navigator.onLine?'#ffffff33':'#bd3d4233';
+  n.style.borderColor=navigator.onLine?'#ffffff55':'#bd3d4277';
+}
 
 /* ---------- Version 3: rewards, tests, bank, teacher accounts ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,Q=t=>E(t).replace(/\n/g,'<br>');
 function burst(n){if(RM)return;for(let i=0;i<n;i++){const d=document.createElement('span');d.className='star';d.textContent=['★','✦','✧','⭐'][i%4];const a=Math.random()*6.283,r=60+Math.random()*130;d.style.cssText='--dx:'+Math.cos(a)*r+'px;--dy:'+(Math.sin(a)*r-40)+'px;--rot:'+(Math.random()*360)+'deg;left:50%;top:55%';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}}
-function reward(kind,txt){const o={ok:['Correct!','✅'],great:['Great!','🌟'],try:['Try again','💪'],bad:['Incorrect','❌'],top:['Top stars!','🏆'],keep:['Keep going!','🚀']}[kind]||['','']
-;document.querySelectorAll('.rw').forEach(x=>x.remove());const d=document.createElement('div');d.className='rw rw-'+kind;d.setAttribute('role','status');d.innerHTML='<span class="rw-i">'+o[1]+'</span><b>'+E(txt||o[0])+'</b>';document.body.appendChild(d);if(kind==='ok'||kind==='great')burst(12);if(kind==='top')burst(30);setTimeout(()=>d.remove(),1600)}
+function reward(kind,txt){const o={ok:['Correct!','✅'],great:['Great!','🌟'],try:['Try again','💪'],bad:['Incorrect','❌'],top:['Top stars!','🏆'],keep:['Keep going!','🚀']}[kind]||['',''];
+document.querySelectorAll('.rw').forEach(x=>x.remove());const d=document.createElement('div');d.className='rw rw-'+kind;d.setAttribute('role','status');d.innerHTML='<span class="rw-i">'+o[1]+'</span><b>'+E(txt||o[0])+'</b>';document.body.appendChild(d);if(kind==='ok'||kind==='great')burst(12);if(kind==='top')burst(30);setTimeout(()=>d.remove(),1600)}
 function shake(el){if(!el||RM)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 function parseBank(txt){const rows=parseCSV(txt);if(rows.length<2)return null;const H=rows[0].map(c=>c.trim().toLowerCase()),ix=n=>H.indexOf(n);if(ix('kind')<0||ix('question')<0||ix('answer')<0)return null;
@@ -322,6 +386,25 @@ function teacher_o(){
        <button class="s" data-a="loadall">📂 Load backup JSON</button></p>
   </div>`;
 }
+function board_o(){
+  const sec=prof.sec?NC(prof.sec):'';
+  const all=board.slice();
+  if(prof.name){
+    const key=NC(prof.name)+'|'+NC(prof.sec);
+    if(!all.some(b=>NC(b.name)+'|'+NC(b.sec)===key)&&(xp.all||0)>0){
+      all.push({name:prof.name,sec:prof.sec||'',xp:xp.all||0});
+    }
+  }
+  const rows=all.filter(r=>!sec||NC(r.sec)===sec).sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,20);
+  return`<div class="panel"><h2>🏆 Leaderboard</h2>
+    <p class="small muted">Top learners${sec?' in '+E(prof.sec):''}. Earn XP by answering practice questions and check-ups correctly.</p>
+    ${rows.length?rows.map((r,i)=>{
+      const isMe=NC(r.name)===NC(prof.name)&&NC(r.sec)===NC(prof.sec);
+      const cls='lb'+(isMe?' me':'')+(i===0?' top top1':i===1?' top top2':i===2?' top top3':'');
+      const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      return`<div class="${cls}"><b>${medal}</b><span>${E(r.name)}${isMe?' <span class="small muted">(you)</span>':''}</span><b>${r.xp||0} XP</b></div>`;
+    }).join(''):'<p class="muted">No entries yet. Complete a practice or check-up to appear here.</p>'}
+  </div>`}
 function adm_o(){
   if(!ADM)return'';
   const q=getSyncQueue();
@@ -336,76 +419,6 @@ function adm_o(){
     <p class="small muted">Status: ${navigator.onLine?'🌐 online':'📴 offline'} · Queue: ${q.length} · Last sync: ${E(lastSync||'never')}</p>
     ${q.length?`<details><summary>Pending operations (${q.length})</summary><pre>${E(JSON.stringify(q.slice(0,5),null,2))}${q.length>5?'\n…and '+(q.length-5)+' more':''}</pre></details>`:''}
   </div>`;
-}
-
-/* ---------- Sync Queue (offline-first) ---------- */
-const SYNC_QUEUE_KEY='syncQueue';
-function getSyncQueue(){return J(SYNC_QUEUE_KEY,[])}
-function queueSync(op){const q=getSyncQueue();op.queuedAt=Date.now();op.id=op.id||('op_'+Date.now()+'_'+Math.random().toString(36).slice(2,8));q.push(op);S(SYNC_QUEUE_KEY,q);updateSyncBadge()}
-function dequeueSync(id){S(SYNC_QUEUE_KEY,getSyncQueue().filter(o=>o.id!==id));updateSyncBadge()}
-async function flushSyncQueue(){
-  const q=getSyncQueue();if(!q.length||!navigator.onLine)return;
-  const keep=[];
-  for(const op of q){
-    try{
-      const res=await fetch(cfg.hook,{method:'POST',body:JSON.stringify(op),headers:{'Content-Type':'text/plain;charset=utf-8'}});
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      if(op.action==='submitResult'&&op.payload&&op.payload.at){
-        const i=recs.findIndex(r=>r.at===op.payload.at);
-        if(i>=0){recs[i].sent=1;}
-      }
-    }catch(e){keep.push(op);}
-  }
-  S(SYNC_QUEUE_KEY,keep);S('recs',recs);updateSyncBadge();
-  if(keep.length===0){lastSync=new Date().toISOString();S('sync',lastSync);if(V==='teacher')render();}
-}
-function updateSyncBadge(){
-  const b=$('#syncbadge');if(!b)return;
-  const n=getSyncQueue().length;
-  if(n>0){b.textContent='⏳ '+n+' pending';b.style.display='inline-block';}
-  else{b.style.display='none';}
-}
-window.addEventListener('online',()=>{updateNet();flushSyncQueue();});
-window.addEventListener('offline',updateNet);
-function updateNet(){
-  const n=$('#net');if(!n)return;
-  n.textContent=navigator.onLine?'🌐 Online':'📴 Offline';
-  n.style.background=navigator.onLine?'#ffffff33':'#bd3d4233';
-  n.style.borderColor=navigator.onLine?'#ffffff55':'#bd3d4277';
-}
-
-/* ---------- Utilities ---------- */
-const byId=id=>L.find(e=>e.id===id);
-function K(id){return 'p_'+id}
-function PK(id){return packs[id]}
-function NC(s){return String(s||'').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'')}
-function pct(id){const p=prog[K(id)]||{};return Math.min(100,(p.ok||0)*20)}
-function lv(){const x=(xp.all||0);return{n:Math.floor(Math.sqrt(x/5))+1,x}}
-function XP(n){xp.all=(xp.all||0)+(n||1);S('xp',xp)}
-function mk(e,seed){const r=rng(seed);return G[e.g](r,(a,b)=>a+Math.floor(r()*(b-a+1)))}
-function nextItem(e){const p=(PK(e.id)||{}).items||[];item=p.length&&Math.random()<.4?p[Math.floor(Math.random()*p.length)]:mk(e,Math.random()*1e9|0)}
-function ok(it,v){v=String(v||'').trim();if(typeof it.a==='number'){const n=parseFloat(v.replace(/[₱,\s]/g,''));return Math.abs(n-it.a)<=Math.max(.02,Math.abs(it.a)*.002)}return v.toLowerCase()===String(it.a).toLowerCase()}
-function field(it,id){return typeof it.a!=='number'&&/^(true|false)$/i.test(it.a)?`<select id="${id}"><option value="">Choose…</option><option>True</option><option>False</option></select>`:`<input id="${id}" ${typeof it.a==='number'?'inputmode="decimal"':''} placeholder="Your answer${it.u?' ('+E(it.u)+')':''}" autocomplete="off">`}
-function msg(t){document.querySelectorAll('#msg').forEach(m=>m.textContent=t)}
-function parseCSV(txt){
-  const rows=[];let row=[],cur='',q=false;
-  for(let i=0;i<txt.length;i++){const c=txt[i];
-    if(q){if(c==='"'&&txt[i+1]==='"'){cur+='"';i++;}else if(c==='"'){q=false;}else{cur+=c;}}
-    else{if(c==='"'){q=true;}else if(c===','){row.push(cur);cur='';}else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}else if(c==='\r'){/*skip*/}else{cur+=c;}}}
-  if(cur||row.length){row.push(cur);rows.push(row);}
-  return rows;
-}
-function notes(e){
-  const pk=PK(e.id);if(!pk)return'';
-  let h=`<div class="panel"><h3>📚 Lesson from your teacher</h3>`;
-  if(pk.title)h+=`<p><b>${E(pk.title)}</b></p>`;
-  if(pk.intro)h+=`<p>${E(pk.intro)}</p>`;
-  if(pk.links&&pk.links.length)h+=`<ul class="nl">${pk.links.map(l=>`<li class="row"><a href="${E(l.url)}" target="_blank" rel="noopener">${E(l.title||l.url)}</a></li>`).join('')}</ul>`;
-  if(pk.videos&&pk.videos.length)h+=pk.videos.map(v=>{
-    const id=String(v.url||'').match(/(?:youtu\.be\/|v=)([\w-]+)/)?.[1]||'';
-    return id?`<div class="vid"><iframe src="https://www.youtube.com/embed/${E(id)}" allowfullscreen loading="lazy"></iframe></div>`:'';
-  }).join('');
-  h+=`</div>`;return h;
 }
 
 /* ---------- SUBMISSION (offline-first) ---------- */
