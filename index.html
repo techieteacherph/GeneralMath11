@@ -200,8 +200,7 @@ async function pullTeachers() {
   if (!cfg.tsheet) return false;
   if (cfg.tsheet === (cfg.lsheet || cfg.sheet) && !cfg.ttab) return false;
   
-  // ⬇️ PASTE YOUR NEW PROXY URL HERE ⬇️
-  const CORS_PROXY = 'https://math-cors-proxy.techieteacher-explore.workers.dev/'; 
+  const CORS_PROXY = 'https://math-cors-proxy.techieteacher-explore.workers.dev'; 
   
   try {
     const sheetsUrl = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(cfg.tsheet) + '/gviz/tq?tqx=out:csv' + (cfg.ttab ? '&sheet=' + encodeURIComponent(cfg.ttab) : '');
@@ -210,6 +209,7 @@ async function pullTeachers() {
     const r = await fetch(CORS_PROXY + '?url=' + encodeURIComponent(sheetsUrl));
     if (!r.ok) return false;
     
+    // Note: we use .text() because it's a CSV file, not JSON
     const t = parseTeachers(await r.text());
     if (!t.length) return false;
     
@@ -217,6 +217,7 @@ async function pullTeachers() {
     S('teachers', teachers);
     return true;
   } catch (e) {
+    console.log("Teacher Fetch Error:", e); // Check the console for this!
     return false;
   }
 }
