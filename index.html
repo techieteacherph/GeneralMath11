@@ -136,7 +136,7 @@ const L=[
 ].map(a=>({id:a[0]+'-'+a[1],t:a[0],w:a[1],lab:a[2],dom:a[3],title:a[4],g:a[5],tg:a[6]}));
 const NQ=5,TN=['','First Term','Second Term','Third Term'];
 /* ---------- State and storage ---------- */
-const cfg=Object.assign({lsheet:'',ltab:'Lessons',btab:'Bank',tsheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',ttab:'',sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'137wSVdwlkozRy8PmZAKld3MO2PKDkcbc',hook:'https://script.google.com/macros/s/AKfycbzkQubHDD1z3lhWjJwSuxxQUIji3WTFYyXYgToqyP1QPvYc2Vp0ZEXF8E4Qcc2mUrTfzg/exec'},J('cfg',{}));
+const cfg=Object.assign({lsheet:'',ltab:'Lessons',btab:'Bank',tsheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',ttab:'Teachers',sheet:'1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE',sec:'Grade 11 – ASSH',lib:'1wf39jIUtTp9TohmXVRWMH3sr8W03Nqoc',key:'',folder:'137wSVdwlkozRy8PmZAKld3MO2PKDkcbc',hook:'https://script.google.com/macros/s/AKfycbzkQubHDD1z3lhWjJwSuxxQUIji3WTFYyXYgToqyP1QPvYc2Vp0ZEXF8E4Qcc2mUrTfzg/exec'},J('cfg',{}));
 if(!cfg.hook)cfg.hook='https://script.google.com/macros/s/AKfycbzkQubHDD1z3lhWjJwSuxxQUIji3WTFYyXYgToqyP1QPvYc2Vp0ZEXF8E4Qcc2mUrTfzg/exec';
 let sp=J('sp',{}),sv=J('sv',{}),assign=J('assign',{}),vids=J('vids',{}),rvids=J('rvids',{}),xp=J('xp',{}),nicks=J('nicks',{}),board=J('board',[]),SR=0,roster=J('roster',[]),prof=J('prof',{name:'',key:'',sec:''}),prog=J('prog',{}),chk=J('chk',{}),recs=J('recs',[]),packs=J('packs',{}),files=J('files',[]),locks=J('locks',{});
 roster=roster.filter(x=>x.code);
@@ -192,10 +192,11 @@ else if(['weeks','results','tests'].includes(V)){const ls=L.filter(e=>e.t===TERM
 if(!code){el.classList.add('hidden');document.body.classList.remove('has-pb');return}
 el.classList.remove('hidden');document.body.classList.add('has-pb');el.setAttribute('aria-label',code+' progress '+pc+'%');el.innerHTML='<b class="pb-code">'+E(code)+'</b><div class="pb-bar" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div><span class="pb-txt">'+pc+'% · '+E(sub)+'</span><span class="pb-lv">★ L'+lv().n+'</span>'}
 /* teachers */
-function parseTeachers(txt){let rows=parseCSV(txt);if(!rows.length)return[];const H=rows[0].map(c=>c.trim().toLowerCase()),hasH=H.some(h=>/code|name|role|hash/.test(h)),f=(...re)=>{for(const x of re){const i=H.findIndex(h=>x.test(h));if(i>=0)return i}return-1};let ci={n:0,c:1,r:2,s:3,a:4};
-if(hasH){const c=f(/hash/,/code/,/pin|pass/);let n=f(/^(teacher\s*)?name$/,/name/);if(n<0||n===c)n=H.findIndex((h,i)=>i!==c&&/teacher/.test(h));ci={n,c,r:f(/role|type|level/),s:f(/section|class/),a:f(/active|status|enabled/)};rows=rows.slice(1)}
-return rows.map(r=>{const g=i=>i>=0?(r[i]||'').trim():'';return{name:g(ci.n),code:g(ci.c),role:/super|owner|admin/i.test(g(ci.r))?'superadmin':'teacher',secs:g(ci.s).split(/[,;\s]+/).map(NC).filter(Boolean),on:!/^(n|no|0|false|inactive|off|disabled)$/i.test(g(ci.a))}}).filter(t=>t.code)}
-async function pullTeachers(){if(!cfg.tsheet)return false;try{const r=await fetch('https://docs.google.com/spreadsheets/d/'+encodeURIComponent(cfg.tsheet)+'/gviz/tq?tqx=out:csv'+(cfg.ttab?'&sheet='+encodeURIComponent(cfg.ttab):''));if(!r.ok)return false;const t=parseTeachers(await r.text());if(!t.length)return false;teachers=t;S('teachers',teachers);return true}catch(e){return false}}
+function parseTeachers(txt){const rows=parseCSV(txt);if(rows.length<2)return[];const H=rows[0].map(c=>c.trim().toLowerCase()),f=(...re)=>{for(const x of re){const i=H.findIndex(h=>x.test(h));if(i>=0)return i}return-1};
+const c=f(/hash/,/code/,/pin|pass/);let n=f(/^(teacher\s*)?name$/,/name/);if(n<0||n===c)n=H.findIndex((h,i)=>i!==c&&/teacher/.test(h));const r=f(/role|type|level/),sc=f(/section|class/),ac=f(/active|status|enabled/);
+if(c<0||n<0||(r<0&&sc<0&&ac<0))return[];
+return rows.slice(1).map(x=>{const g=i=>i>=0?(x[i]||'').trim():'';return{name:g(n),code:g(c),role:/super|owner|admin/i.test(g(r))?'superadmin':'teacher',secs:g(sc).split(/[,;\s]+/).map(NC).filter(Boolean),on:!/^(n|no|0|false|inactive|off|disabled)$/i.test(g(ac))}}).filter(t=>t.code&&!/^https?:/i.test(t.code))}
+async function pullTeachers(){if(!cfg.tsheet)return false;if(cfg.tsheet===(cfg.lsheet||cfg.sheet)&&!cfg.ttab)return false;try{const r=await fetch('https://docs.google.com/spreadsheets/d/'+encodeURIComponent(cfg.tsheet)+'/gviz/tq?tqx=out:csv'+(cfg.ttab?'&sheet='+encodeURIComponent(cfg.ttab):''));if(!r.ok)return false;const t=parseTeachers(await r.text());if(!t.length)return false;teachers=t;S('teachers',teachers);return true}catch(e){return false}}
 async function tLogin(code){await pullTeachers();const h=await sha(code);const t=teachers.find(x=>x.on&&(x.code===code||x.code.toLowerCase()===h));if(t)return t;if(EMER&&h===EMER)return{name:'Owner',role:'superadmin',secs:[],on:true};return null}
 const isSuper=()=>tUser&&tUser.role==='superadmin',
 mySecs=()=>{const all=[...new Set([...roster.map(x=>x.sec),...Object.keys(modes.sections||{}),...Object.keys(modes.open||{})])].sort();return isSuper()||!(tUser&&tUser.secs.length)?all:tUser.secs};
@@ -262,8 +263,8 @@ const un=recs.filter(r=>!r.sent).length;return`<div class="panel"><h2>Teacher da
 <button class="p" data-a="csv">Download CSV</button><button class="s" data-a="push">Upload queued results</button><button class="s no-print" data-a="print">Print</button><span class="fb" id="msg"></span></div>`}
 const SCRIPT=`// MVTS@11 EXP^2 | Google Apps Script web app
 // Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
-var FOLDER_ID = '${cfg.folder}';             // results folder
-var TEACHERS_SHEET_ID = '${cfg.tsheet}';     // teachers sheet (name, code, role, sections, active)
+var FOLDER_ID = '137wSVdwlkozRy8PmZAKld3MO2PKDkcbc';             // results folder
+var TEACHERS_SHEET_ID = '1OEMRSPWSuUdf0kCRRLX1J-vXwsX7VmpSvWYcTk1lDdE';     // teachers sheet (name, code, role, sections, active)
 
 function norm_(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function hex_(c){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,c,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join(''); }
@@ -271,16 +272,17 @@ function sheet_(){ var ss=SpreadsheetApp.openById(TEACHERS_SHEET_ID); return ss.
 function cols_(v){
   var h=v[0].map(function(x){return String(x).toLowerCase();}), c={};
   var f=function(){ for(var a=0;a<arguments.length;a++){ for(var i=0;i<h.length;i++){ if(arguments[a].test(h[i])) return i; } } return -1; };
-  c.hd=h.some(function(x){return /code|name|role|hash/.test(x);});
-  if(!c.hd){ c.name=0;c.code=1;c.role=2;c.secs=3;c.on=4; return c; }
-  c.code=f(/hash/,/code/,/pin|pass/); c.name=f(/^(teacher )?name$/,/name/); c.role=f(/role|type|level/); c.secs=f(/section|class/); c.on=f(/active|status|enabled/);
-  if(c.name<0||c.name===c.code) c.name=(c.code===0?1:0);
+  c.code=f(/hash/,/code/,/pin|pass/); c.name=f(/^(teacher )?name$/,/name/);
+  if(c.name<0||c.name===c.code){ c.name=-1; for(var j=0;j<h.length;j++){ if(j!==c.code&&/teacher/.test(h[j])){ c.name=j; break; } } }
+  c.role=f(/role|type|level/); c.secs=f(/section|class/); c.on=f(/active|status|enabled/);
+  c.ok=(c.code>=0&&c.name>=0&&(c.role>=0||c.secs>=0||c.on>=0));   // a real teachers list needs a header row
   return c;
 }
 function auth_(code){
   code=String(code||'').trim(); if(!code) return null;
   var v=sheet_().getDataRange().getValues(), c=cols_(v), h=hex_(code);
-  for(var r=(c.hd?1:0); r<v.length; r++){
+  if(!c.ok) return null;
+  for(var r=1; r<v.length; r++){
     var cell=String(v[r][c.code]).trim(); if(!cell) continue;
     var on=c.on<0||!/^(n|no|0|false|inactive|off|disabled)$/i.test(String(v[r][c.on]).trim());
     if(on&&(cell===code||cell.toLowerCase()===h)){
@@ -313,7 +315,9 @@ function doPost(e){
   if(d.type==='teacher'){                        // superadmin adds a teacher row
     var b=auth_(d.code); if(!b||b.role!=='superadmin') return txt_('denied');
     if(!/^[0-9a-f]{64}$/.test(String(d.hash||''))) return txt_('bad hash');
-    var sh=sheet_(), v2=sh.getDataRange().getValues(), c2=cols_(v2), row=new Array(Math.max(v2[0].length,5)).fill('');
+    var sh=sheet_(), v2=sh.getDataRange().getValues(), c2=cols_(v2);
+    if(!c2.ok) return txt_('bad sheet');
+    var row=new Array(Math.max(v2[0].length,5)).fill('');
     row[c2.name]=String(d.name||'').slice(0,60); row[c2.code]=d.hash; if(c2.role>=0) row[c2.role]=(d.role==='superadmin'?'superadmin':'teacher');
     if(c2.secs>=0) row[c2.secs]=String(d.sections||'').slice(0,80); if(c2.on>=0) row[c2.on]='Y';
     sh.appendRow(row); return txt_('ok');
@@ -339,7 +343,7 @@ function drive(){return`<p class="small muted">Last sync: ${E(lastSync)} · ${Ob
 
 /* ---------- Student identity, progress, roster and admin ---------- */
 
-/* ---------- Student Code: 01ASSH4LASTNAME = class no. + section + last name ---------- */
+/* ---------- Student Code: 11ASSHLASTNAME = class no. + section + last name ---------- */
 const NC=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,''),
 mkCode=(no,sec,ln)=>String(no).padStart(2,'0')+NC(sec)+NC(ln);
 function parseRoster(txt,secIn){const sec=NC(secIn),rows=parseCSV(txt).filter(r=>r.some(c=>(c||'').trim()));if(!rows.length)return[];
@@ -363,7 +367,7 @@ function admin(){if(!tOpen)return`<div class="panel"><h3>Teacher access</h3><lab
 const un=recs.filter(r=>!r.sent).length,secs=[...new Set(roster.map(x=>x.sec))].sort().filter(x=>isSuper()||!(tUser&&tUser.secs.length)||tUser.secs.includes(x));return`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Teacher tools <span class="mbadge">${E(tUser?tUser.name||tUser.role:"")} · ${tUser?tUser.role:""}</span></h3><button class="s" data-a="lockadm">Lock</button></div>
 <div class="grid" style="margin:12px 0"><div class="tile"><b>${roster.length}</b>Students</div><div class="tile"><b>${recs.length}</b>Check-ups on this device</div><div class="tile"><b>${un}</b>Waiting to send</div></div>
 <p><button class="p" data-a="pull">Sync lessons</button><button class="s" data-a="push">Send results</button><button class="s" data-a="csv">Results CSV</button><button class="s" data-a="rexp">Class progress CSV</button></p><span class="fb" id="msg"></span>
-<details><summary><b>Class rosters (${secs.length} section${secs.length===1?'':'s'})</b></summary><p class="small muted">Upload one CSV per section. Columns: No., Gender, Last Name, First Name (a header row is fine). Student Code = No. + section + last name, e.g. 01ASSH4LASTNAME. Uploading a section again replaces it.</p>
+<details><summary><b>Class rosters (${secs.length} section${secs.length===1?'':'s'})</b></summary><p class="small muted">Upload one CSV per section. Columns: No., Gender, Last Name, First Name (a header row is fine). Student Code = No. + section + last name, e.g. 11ASSHLASTNAME. Uploading a section again replaces it.</p>
 <label for="rsec">Section</label><input id="rsec" placeholder="e.g., ASSH4" autocomplete="off"><label for="imp">Roster CSV</label><input id="imp" type="file" accept=".csv,text/csv">
 <p>${secs.map(sc=>`<span class="small"><b>${E(sc)}</b> · ${roster.filter(x=>x.sec===sc).length} <button class="d" data-a="delsec" data-s="${E(sc)}">Remove</button></span> `).join('')||'<span class="small muted">No rosters yet.</span>'}</p>
 <p><button class="s" data-a="rjexp">Export roster.json</button></p><p class="small muted">Put roster.json next to index.html in GitHub so learners' phones can check their codes. It holds only section, number and last name.</p>
