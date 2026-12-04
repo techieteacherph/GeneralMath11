@@ -142,7 +142,7 @@ let sp=J('sp',{}),sv=J('sv',{}),assign=J('assign',{}),vids=J('vids',{}),rvids=J(
 roster=roster.filter(x=>x.code);
 let V='home',TERM=J('term',1),W=null,item=null,tOpen=false,ADM=false,lastSync=J('sync','never');
 let modes=J('modes',{default:'A',sections:{},open:{}}),mcs={},bank=J('bank',[]),tlocks=J('tlocks',{}),tprog=J('tprog',{}),teachers=[],tUser=null,tCode='',TP=null;
-const APP='MVTS@11 EXP^2',OWNER='Sir Neljohn #techieTeacher explainexplore',EMER='';
+const APP='MVTS@11 EXP^2',OWNER='Sir Neljohn #techieTeacher explainexplore',EMER='',BUILTIN=[['Sir Neljohn','superadmin','12ab6c136e8180093e9107e6e6b64db80e52cb3ddc6227c7e74e9d4cecd098ec'],['Teacher 1','teacher','4c969d824259f86587c1c23d9ad4a1cfcda8f303a631b16ee51daecf2ca0392a'],['Teacher 2','teacher','7137615f435d3e75c853c52c8a01877d3299474686d2d4a44238fbc4d52ede30'],['Teacher 3','teacher','f5cc71d3bb0a33c06de2f8446bb98a807466f4c02471fd50ff6525dba3978d12'],['Teacher 10','teacher','c9182b8aac0e6d83d2621d2f7ca940b6b135dc94fad7abb8f72d4b09495149f5']];
 const byId=id=>L.find(e=>e.id===id);
 function mk(e,seed){const r=rng(seed);return G[e.g](r,(a,b)=>a+Math.floor(r()*(b-a+1)))}
 function nextItem(e){const p=(PK(e.id)||{}).items||[];item=p.length&&Math.random()<.4?p[Math.floor(Math.random()*p.length)]:mk(e,Math.random()*1e9|0)}
@@ -193,14 +193,12 @@ if(!code){el.classList.add('hidden');document.body.classList.remove('has-pb');re
 el.classList.remove('hidden');document.body.classList.add('has-pb');el.setAttribute('aria-label',code+' progress '+pc+'%');el.innerHTML='<b class="pb-code">'+E(code)+'</b><div class="pb-bar" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div><span class="pb-txt">'+pc+'% · '+E(sub)+'</span><span class="pb-lv">★ L'+lv().n+'</span>'}
 /* teachers */
 async function pullTeachers(){if(!tCode||!cfg.hook||!isSuper())return false;try{const r=await fetch(cfg.hook+(cfg.hook.includes('?')?'&':'?')+'action=teachers&h='+tCode+'&_='+Date.now());const d=await r.json();if(d&&d.ok&&Array.isArray(d.list)){teachers=d.list.map(x=>({name:x.name,role:x.role,secs:x.secs||[],on:x.on!==false}));return true}}catch(e){}return false}
-async function tLogin(code){const h=await sha(code);if(EMER&&h===EMER)return{u:{name:'Owner',role:'superadmin',secs:[],on:true},h};if(!cfg.hook)return{err:'The Results web-app URL is missing. Ask the owner.'};
+async function tLogin(code){const h=await sha(code);const bi=BUILTIN.find(x=>x[2]===h);if(bi)return{u:{name:bi[0],role:bi[1],secs:[],on:true},h};if(EMER&&h===EMER)return{u:{name:'Owner',role:'superadmin',secs:[],on:true},h};if(!cfg.hook)return{err:'The Results web-app URL is missing. Ask the owner.'};
 try{const r=await fetch(cfg.hook+(cfg.hook.includes('?')?'&':'?')+'action=login&h='+h+'&_='+Date.now());const d=await r.json();if(d&&d.ok)return{u:{name:d.name,role:d.role,secs:d.secs||[],on:true},h};return{err:d&&d.locked?'Too many wrong attempts. Wait about 10 minutes and try again.':'Code not recognized.'}}catch(e){return{err:'Could not reach the web app. Check your internet and that the Apps Script is deployed for Anyone.'}}}
 const isSuper=()=>tUser&&tUser.role==='superadmin',
 mySecs=()=>{const all=[...new Set([...roster.map(x=>x.sec),...Object.keys(modes.sections||{}),...Object.keys(modes.open||{})])].sort();return isSuper()||!(tUser&&tUser.secs.length)?all:tUser.secs};
-function teachersPanel(){return`<p class="small muted">${teachers.length} teacher${teachers.length===1?'':'s'} on the list. Codes are never shown here.</p><div class="tw"><table><tr><th>Name</th><th>Role</th><th>Sections</th><th>Status</th></tr>${teachers.map(t=>`<tr><td>${E(t.name)}</td><td>${E(t.role)}</td><td>${E(t.secs.join(', ')||'all')}</td><td>${t.on?'active':'off'}</td></tr>`).join('')||'<tr><td colspan="4">Not loaded yet.</td></tr>'}</table></div>
-<p><button class="s" data-a="trefresh">Refresh from the sheet</button></p><h3>Add a teacher</h3><label for="tn">Name</label><input id="tn" autocomplete="off"><label for="tr">Role</label><select id="tr"><option value="teacher">Teacher</option><option value="superadmin">Superadmin</option></select>
-<label for="ts">Sections (optional, e.g. ASSH, ASSH4)</label><input id="ts" autocomplete="off"><label for="tc">Teacher code</label><input id="tc" autocomplete="off" placeholder="At least 8 characters"><p><button class="s" data-a="tgen">Generate a code</button> <button class="p" data-a="tadd">Add teacher</button></p><div id="trow"></div>
-<p class="small muted">The code is saved in the sheet as a one-way hash. Give the code to the teacher yourself; it is shown only once.</p>`}
+function teachersPanel(){const L2=teachers.length?teachers:BUILTIN.map(x=>({name:x[0],role:x[1],secs:[],on:true}));return`<p class="small muted">${L2.length} teacher account${L2.length===1?'':'s'}. Codes are never shown.</p><div class="tw"><table><tr><th>Name</th><th>Role</th><th>Sections</th><th>Status</th></tr>${L2.map(t=>`<tr><td>${E(t.name)}</td><td>${E(t.role)}</td><td>${E(t.secs.join(', ')||'all')}</td><td>${t.on?'active':'off'}</td></tr>`).join('')}</table></div>
+<p class="small muted">These accounts are built into the app and the Apps Script. To add or change teachers, ask the owner to update them; a private Teachers sheet is planned for next school year.</p>`}
 
 /* ---------- Version 2: lesson types, answer instructions, multiple choice ---------- */
 const MN={A:'Packet',B:'Full'},MT={A:'about 20–30 min',B:'about 50–60 min'},ML=['A','B','C','D'];
@@ -261,10 +259,19 @@ const un=recs.filter(r=>!r.sent).length;return`<div class="panel"><h2>Teacher da
 const SCRIPT=`// MVTS@11 EXP^2 | Google Apps Script web app (private teachers list)
 // Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
 var FOLDER_ID = '${cfg.folder}';                       // Drive folder for learner results
-var TEACHERS_SHEET_ID = 'PASTE_TEACHERS_SHEET_ID_HERE'; // PRIVATE sheet (never share it): name, code, role, sections, active
+var TEACHERS_SHEET_ID = '';   // Optional, next school year: ID of a PRIVATE sheet (name, code, role, sections, active). Leave blank for now.
+// Built-in teacher accounts: SHA-256 hash of the code -> [name, role]. Codes themselves are not stored here.
+var BUILTIN = {
+  '12ab6c136e8180093e9107e6e6b64db80e52cb3ddc6227c7e74e9d4cecd098ec': ['Sir Neljohn','superadmin'],
+  '4c969d824259f86587c1c23d9ad4a1cfcda8f303a631b16ee51daecf2ca0392a': ['Teacher 1','teacher'],
+  '7137615f435d3e75c853c52c8a01877d3299474686d2d4a44238fbc4d52ede30': ['Teacher 2','teacher'],
+  'f5cc71d3bb0a33c06de2f8446bb98a807466f4c02471fd50ff6525dba3978d12': ['Teacher 3','teacher'],
+  'c9182b8aac0e6d83d2621d2f7ca940b6b135dc94fad7abb8f72d4b09495149f5': ['Teacher 10','teacher']
+};
 
 function norm_(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 function hex_(c){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,c,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join(''); }
+function hasSheet_(){ return !!TEACHERS_SHEET_ID && TEACHERS_SHEET_ID.indexOf('PASTE')<0; }
 function sheet_(){ var ss=SpreadsheetApp.openById(TEACHERS_SHEET_ID); return ss.getSheetByName('Teachers')||ss.getSheets()[0]; }
 function cols_(v){
   var h=v[0].map(function(x){return String(x).toLowerCase();}), c={};
@@ -281,12 +288,16 @@ function roleOf_(c,row){ return (c.role>=0&&/super|owner|admin/i.test(String(row
 // h = SHA-256 (hex) of the teacher's code, computed on the teacher's device. The code itself is never sent.
 function auth_(h){
   h=String(h||'').toLowerCase(); if(!/^[0-9a-f]{64}$/.test(h)) return null;
-  var v=sheet_().getDataRange().getValues(), c=cols_(v); if(!c.ok) return null;
-  for(var r=1; r<v.length; r++){
-    var cell=String(v[r][c.code]).trim(); if(!cell||!isOn_(c,v[r])) continue;
-    if(hex_(cell)===h||cell.toLowerCase()===h)
-      return {name:String(v[r][c.name]).trim(), role:roleOf_(c,v[r]), secs:secsOf_(c,v[r])};
-  }
+  if(BUILTIN[h]) return {name:BUILTIN[h][0], role:BUILTIN[h][1], secs:[]};
+  if(!hasSheet_()) return null;
+  try{
+    var v=sheet_().getDataRange().getValues(), c=cols_(v); if(!c.ok) return null;
+    for(var r=1; r<v.length; r++){
+      var cell=String(v[r][c.code]).trim(); if(!cell||!isOn_(c,v[r])) continue;
+      if(hex_(cell)===h||cell.toLowerCase()===h)
+        return {name:String(v[r][c.name]).trim(), role:roleOf_(c,v[r]), secs:secsOf_(c,v[r])};
+    }
+  }catch(err){}
   return null;
 }
 function guard_(h){                                  // stops guessing: 15 wrong tries locks sign-in for 10 minutes
@@ -297,9 +308,13 @@ function guard_(h){                                  // stops guessing: 15 wrong
   cache.remove('fail'); return {a:a};
 }
 function list_(){
-  var v=sheet_().getDataRange().getValues(), c=cols_(v), out=[]; if(!c.ok) return out;
-  for(var r=1; r<v.length; r++){ if(!String(v[r][c.code]).trim()) continue;
-    out.push({name:String(v[r][c.name]).trim(), role:roleOf_(c,v[r]), secs:secsOf_(c,v[r]), on:isOn_(c,v[r])}); }
+  var out=[]; for(var k in BUILTIN) out.push({name:BUILTIN[k][0], role:BUILTIN[k][1], secs:[], on:true});
+  if(!hasSheet_()) return out;
+  try{
+    var v=sheet_().getDataRange().getValues(), c=cols_(v); if(!c.ok) return out;
+    for(var r=1; r<v.length; r++){ if(!String(v[r][c.code]).trim()) continue;
+      out.push({name:String(v[r][c.name]).trim(), role:roleOf_(c,v[r]), secs:secsOf_(c,v[r]), on:isOn_(c,v[r])}); }
+  }catch(err){}
   return out;
 }
 function txt_(t){ return ContentService.createTextOutput(t); }
@@ -308,10 +323,13 @@ function json_(o){ return ContentService.createTextOutput(JSON.stringify(o)).set
 function doGet(e){
   var p=(e&&e.parameter)||{};
   if(p.action==='modes') return txt_(PropertiesService.getScriptProperties().getProperty('MODES')||'{"default":"A","sections":{},"open":{}}').setMimeType(ContentService.MimeType.JSON);
-  if(p.action==='status'){ try{ var vs=sheet_().getDataRange().getValues(), cs=cols_(vs), n=0, sup=0;
-      if(cs.ok){ for(var r=1; r<vs.length; r++){ if(String(vs[r][cs.code]).trim()){ n++; if(isOn_(cs,vs[r])&&roleOf_(cs,vs[r])==='superadmin') sup++; } } }
-      return json_({ok:true,headerOk:!!cs.ok,teachers:n,superadmins:sup}); }
-    catch(err){ return json_({ok:false,error:'sheet'}); } }
+  if(p.action==='status'){
+    var st={ok:true, builtin:Object.keys(BUILTIN).length, sheet:'none', teachers:0, superadmins:0};
+    if(hasSheet_()){ try{ var vs=sheet_().getDataRange().getValues(), cs=cols_(vs); st.sheet=cs.ok?'ok':'header';
+        if(cs.ok){ for(var r=1; r<vs.length; r++){ if(String(vs[r][cs.code]).trim()){ st.teachers++; if(isOn_(cs,vs[r])&&roleOf_(cs,vs[r])==='superadmin') st.superadmins++; } } } }
+      catch(err){ st.sheet='error'; } }
+    return json_(st);
+  }
   if(p.action==='login'){ var g=guard_(p.h); return g.a?json_({ok:true,name:g.a.name,role:g.a.role,secs:g.a.secs}):json_({ok:false,locked:!!g.locked}); }
   if(p.action==='teachers'){ var g2=guard_(p.h); return (g2.a&&g2.a.role==='superadmin')?json_({ok:true,list:list_()}):json_({ok:false}); }
   return txt_('ok');
@@ -332,6 +350,7 @@ function doPost(e){
   if(d.type==='teacher'){                        // superadmin adds a teacher row (code stored as a hash)
     var g3=guard_(d.h); if(!g3.a||g3.a.role!=='superadmin') return txt_('denied');
     if(!/^[0-9a-f]{64}$/.test(String(d.hash||''))) return txt_('bad hash');
+    if(!hasSheet_()) return txt_('no sheet');
     var sh=sheet_(), v2=sh.getDataRange().getValues(), c2=cols_(v2);
     if(!c2.ok) return txt_('bad sheet');
     var row=new Array(Math.max(v2[0].length,5)).fill('');
@@ -400,12 +419,12 @@ const yid=u=>{const m=/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u||'
 const lk=a=>[].concat(a||[]).map(x=>typeof x==='string'?{title:x.split('/').filter(Boolean).pop()||'Open link',url:x}:x).filter(x=>x&&/^https?:/i.test(x.url));
 function notes(e){const pk=PK(e.id)||{},my=[...(sv[e.id]||[]),...(vids[e.id]||[]),...(rvids[e.id]||[]),...(BV[e.id]||[])],ty=k=>my.filter(x=>x.k===k),
 isS=f=>/\.pptx?$/i.test(f.name)||/presentation/.test(f.mimeType||''),isP=f=>/\.pdf$/i.test(f.name)||f.mimeType==='application/pdf',
-fl=files.filter(f=>(assign[f.id]===e.id||!assign[f.id]&&new RegExp('^T'+e.t+'W'+e.w+'(?![0-9])','i').test(f.name))&&!/\.json$/i.test(f.name)),
+fl=(tOpen?files:[]).filter(f=>(assign[f.id]===e.id||!assign[f.id]&&new RegExp('^T'+e.t+'W'+e.w+'(?![0-9])','i').test(f.name))&&!/\.json$/i.test(f.name)),
 dd=f=>({title:f.name,url:/presentation/.test(f.mimeType||'')?'https://docs.google.com/presentation/d/'+f.id+'/export/pptx':'https://drive.google.com/uc?export=download&id='+encodeURIComponent(f.id)}),tag='T'+e.t+'W'+e.w,
 sl=[...fl.filter(isS).map(dd),...lk(pk.slides),...ty('s')],pd=[...fl.filter(isP).map(dd),...lk(pk.pdf),...ty('p')],
 ot=fl.filter(f=>!isS(f)&&!isP(f)).map(dd),vd=[...lk(pk.video||pk.yt),...ty('v')],
 dlist=(a,h)=>a.length?a.map(x=>`<div class="row"><a href="${E(x.url)}" target="_blank" rel="noopener" download>${E(x.title)}</a></div>`).join(''):`<p class="small muted">Placeholder: nothing uploaded yet. ${h}</p>`;
-return`<div class="panel"><button class="p" data-a="notes" aria-expanded="false" aria-controls="notes">View Notes</button><div id="notes" class="hidden nl">${ref(e)}<h3>Slides</h3>${dlist(sl,'Add '+tag+'-slides.pptx to the Drive folder.')}<h3>PDF handouts</h3>${dlist(pd,'Add '+tag+'-handout.pdf to the Drive folder.')}${ot.length?'<h3>Other files</h3>'+dlist(ot,''):''}<h3>Videos</h3>${vd.length?vd.map(v=>{const y=yid(v.url),pl=(/[?&]list=(PL[\w-]{16,})/.exec(v.url)||[])[1];return`<div class="row"><a href="${E(v.url)}" target="_blank" rel="noopener">${E(v.title)}</a>${y||pl?`<button class="s" data-a="yt" data-y="${y||''}" data-l="${pl||''}">Watch here</button>`:''}</div>`}).join(''):`<p class="small muted">Placeholder: no video yet. Add a link in the video links sheet, row ${tag}.</p>`}<div id="ytbox"></div><p class="small muted">Downloads and videos need internet. Your lesson practice still works offline.</p></div></div>`}
+return`<div class="panel"><button class="p" data-a="notes" aria-expanded="false" aria-controls="notes">View Notes</button><div id="notes" class="hidden nl">${ref(e)}<h3>Slides</h3>${dlist(sl,tOpen?'Add '+tag+'-slides.pptx to the Drive folder.':'')}<h3>PDF handouts</h3>${dlist(pd,tOpen?'Add '+tag+'-handout.pdf to the Drive folder.':'')}${ot.length?'<h3>Other files</h3>'+dlist(ot,''):''}<h3>Videos</h3>${vd.length?vd.map(v=>{const y=yid(v.url),pl=(/[?&]list=(PL[\w-]{16,})/.exec(v.url)||[])[1];return`<div class="row"><a href="${E(v.url)}" target="_blank" rel="noopener">${E(v.title)}</a>${y||pl?`<button class="s" data-a="yt" data-y="${y||''}" data-l="${pl||''}">Watch here</button>`:''}</div>`}).join(''):`<p class="small muted">Placeholder: no video yet.${tOpen?' Add a link in the video links sheet, row '+tag+'.':''}</p>`}<div id="ytbox"></div><p class="small muted">Downloads and videos need internet. Your lesson practice still works offline.</p></div></div>`}
 
 /* ---------- Quick reference, XP, nickname, leaderboard ---------- */
 const F={wage:['Wages are pay for work done: hours × rate, plus overtime and allowances, minus deductions.','Gross pay = regular pay + overtime pay','Overtime pay = hours × hourly rate × 1.25','Net pay = gross pay − deductions'],
@@ -437,7 +456,7 @@ window.__top=!!mine&&rows.slice(0,3).some(r=>r[0]===mine);return`<div class="pan
 
 /* ---------- Course library, built-in videos, linking tools ---------- */
 const BV={};['2-7','2-8','2-9','2-10'].forEach(i=>BV[i]=[{k:'v',title:'Term 2 reviewer, weeks 7–10 (Native man Math tutorial)',url:'https://www.youtube.com/watch?v=2FeAn9FdEYM'}]);
-function weeks(){return weeks_o()+`<div class="panel"><h3>Course files</h3><p class="small muted">Browse the shared Drive folder (needs internet).</p><button class="s" data-a="lib">Browse Drive folder</button> <a class="small" href="https://drive.google.com/drive/folders/${E(cfg.lib)}" target="_blank" rel="noopener">Open in Drive</a> <span class="fb" id="msg"></span><div id="libf"></div></div>`}
+function weeks(){return weeks_o()+(!tOpen?'':`<div class="panel"><h3>Course files <span class="mbadge">teachers only</span></h3><p class="small muted">Shown only while a teacher is signed in. Browse the Drive folder (needs internet and your Google sign-in).</p><button class="s" data-a="lib">Browse Drive folder</button> <a class="small" href="https://drive.google.com/drive/folders/${E(cfg.lib)}" target="_blank" rel="noopener">Open in Drive</a> <span class="fb" id="msg"></span><div id="libf"></div></div>`)}
 function linkTools(){const op=x=>`<option value="${x.id}">T${x.t} ${x.lab}: ${E(x.title)}</option>`,
 asg=files.length?files.map(f=>`<div class="row"><span class="small" style="flex:1;min-width:140px">${E(f.name)}</span><select data-asg="${E(f.id)}" style="max-width:200px"><option value="">Auto</option>${L.map(x=>`<option value="${x.id}" ${assign[f.id]===x.id?'selected':''}>T${x.t} ${x.lab}: ${E(x.title)}</option>`).join('')}</select></div>`).join(''):'<p class="small muted">No Drive files loaded yet. Sync with an API key, or add links below.</p>';
 const mine=Object.keys(vids).flatMap(l=>vids[l].map((x,i)=>`<div class="row"><span class="small" style="flex:1">${E(l)} · ${({v:'Video',s:'Slides',p:'PDF'})[x.k]} · ${E(x.title)}</span><button class="d" data-a="delvid" data-l="${E(l)}" data-i="${i}">Remove</button></div>`)).join('');
@@ -502,7 +521,7 @@ try{await fetch(cfg.hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'
 await new Promise(r=>setTimeout(r,1500));const live=await fetchModes();msg(live&&mnorm(live)===mnorm(modes)?'Published ✔ Learners will get the new settings when they are online.':'Saved on this device only. Check that the Apps Script was updated and re-deployed, and that your code is on the teachers list.')})()}
 else if(a==='tcheck'){(async()=>{if(!cfg.hook)return msg('The app has no web-app address yet.');msg('Testing…');let t='';try{const r=await fetch(cfg.hook+(cfg.hook.includes('?')?'&':'?')+'action=status&_='+Date.now());t=await r.text()}catch(e){return msg('Cannot reach the web app. Check the address in the app and that the script is deployed for Anyone.')}
 let d=null;try{d=JSON.parse(t)}catch(e){}if(!d)return msg(/self is not defined|ReferenceError/.test(t)?'The script holds the wrong code. Follow Setup Guide, Part 5.':'Web app reached, but it is an older script. Paste the latest Code.gs and deploy a New version.');
-if(!d.ok)return msg('Web app reached ✔ but the teachers sheet cannot be opened. Check TEACHERS_SHEET_ID in the script.');msg('Web app reached ✔ · Teachers sheet: '+d.teachers+' teacher(s), '+d.superadmins+' superadmin'+(d.headerOk?'':' · header row NOT recognized (needs name, code, role)'))})()}
+msg('Web app reached ✔ · built-in teachers: '+(d.builtin==null?'?':d.builtin)+' · teachers sheet: '+(d.sheet==='ok'?d.teachers+' teacher(s)':d.sheet==='none'||d.sheet==null?'not used yet':d.sheet==='header'?'header not recognized':'cannot be opened'))})()}
 else if(a==='trefresh'){(async()=>{msg('Loading…');const ok=await pullTeachers();draw();msg(ok?'List updated.':'Could not load the teachers list. Check the Apps Script is deployed and TEACHERS_SHEET_ID is set.')})()}
 else if(a==='tgen'){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>al[x%al.length]).join('');$('#tc').value=v.slice(0,5)+'-'+v.slice(5)}
 else if(a==='tadd'){(async()=>{const name=$('#tn').value.trim(),code=$('#tc').value.trim(),role=$('#tr').value,secs=$('#ts').value.trim();if(!name||code.length<8)return msg('Enter a name and a code of at least 8 characters.');const hash=await sha(code);
