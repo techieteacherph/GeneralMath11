@@ -1,4 +1,4 @@
-# User Guide – MVTS@11 EXP^2
+# User Guide –  EXP^2
 
 This guide has two parts: **Part 1 – Learners** and **Part 2 – Teachers**.
 
@@ -181,7 +181,7 @@ A teacher can manage rosters, lesson type and open tests for their own sections 
 
 1. Create a Google Sheet. Share it as **Anyone with the link – Viewer**.
 2. **First tab – videos and files:** column A = lesson code (`T2W5` = Term 2, Week 5), columns B onward = YouTube, slide or PDF links.
-3. **Tab named `Lessons` – questions:** one row per question, using the columns below (template: `templates/MVTS_Lessons_Sheet_Template.csv`).
+3. **Tab named `Lessons` – questions:** one row per question, using the columns below (template: `templates/MATH_Lessons_Sheet_Template.csv`).
 
 | Column | Content |
 |---|---|
