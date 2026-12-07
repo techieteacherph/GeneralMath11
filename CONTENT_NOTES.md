@@ -1,4 +1,4 @@
-# Content notes: Term 2 sample materials imported into MVTS@11 EXP^2
+# Content notes: Term 2 sample materials imported into MATH@11 EXP^2
 
 Owner: Sir Neljohn #techieTeacher explainexplore
 
