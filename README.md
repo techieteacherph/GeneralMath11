@@ -1,4 +1,4 @@
-# MVTS@11 EXP^2
+#MATH@111 EXP^2
 
 **Grade 11 General Mathematics Lab** · for any school whose teachers hold a teacher code
 Sir Neljohn #techieTeacher explainexplore · *Explain Explore with Mr. John*
