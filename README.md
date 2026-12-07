@@ -1,11 +1,13 @@
 # MVTS@11 EXP^2
 
-**Grade 11 General Mathematics Lab** · Molave Vocational Technical School (MVTS)
+**Grade 11 General Mathematics Lab** · for any school whose teachers hold a teacher code
 Sir Neljohn #techieTeacher explainexplore · *Explain Explore with Mr. John*
 
 A free, installable web app for Grade 11 General Mathematics. Learners practise unlimited, freshly generated problems for every week of the DepEd Budget of Work, take a once-per-lesson check-up, earn XP and join a nickname-only leaderboard. Teachers manage rosters, lessons, videos and results from a simple Admin panel.
 
 It runs in any modern browser, installs like an app on **iPhone, iPad and Android**, and works **offline** after the first visit.
+
+Header title in the app: **EXPLAINEXPLORE learning aid | General Mathematics for Grade 11 SSHS**.
 
 ---
 
@@ -33,13 +35,15 @@ It runs in any modern browser, installs like an app on **iPhone, iPad and Androi
 ```
 index.html                  The whole app (HTML + CSS + JavaScript)
 manifest.webmanifest        Install settings (name, icons, colours)
-sw.js                       Offline support (service worker)
+sw.js                       Offline support (service worker; NOT for Apps Script)
+apps-script/Code.gs         The Google Apps Script (paste into script.google.com only)
 logo.png                    Logo shown on the learner screen
 icons/                      App icons for iOS, iPad and Android
 privacy.html  terms.html    In-app Privacy Notice and Terms (from the .md files)
 roster.json                 (optional) exported roster so learners' phones can check codes
-templates/                  CSV templates: lessons, question bank (Term 2 samples) and class roster
-docs/USER_GUIDE.md          Step-by-step guide for learners and teachers
+templates/                  CSV templates for colleagues (links, lessons, bank), Term 2 samples, roster, and README_TEMPLATES.md
+docs/SETUP_GUIDE.md         Step-by-step setup (start here)
+docs/USER_GUIDE.md          Guide for learners and teachers
 docs/DOCUMENTATION.md       Technical documentation and maintenance
 docs/CONTENT_NOTES.md       Notes on the imported Term 2 materials (corrections to check)
 PRIVACY.md  TERMS.md        Data Privacy Notice and Terms and Conditions
@@ -56,6 +60,7 @@ Full steps, configuration and troubleshooting are in [docs/DOCUMENTATION.md](doc
 
 ## Documentation
 
+- [Setup Guide](docs/SETUP_GUIDE.md) – step by step: GitHub, Cloudflare, Google Sheet, Apps Script, first sign-in
 - [User Guide](docs/USER_GUIDE.md) – learners and teachers
 - [Technical Documentation](docs/DOCUMENTATION.md) – architecture, setup, data formats, deployment, maintenance
 - [Data Privacy Notice](PRIVACY.md)
@@ -63,7 +68,7 @@ Full steps, configuration and troubleshooting are in [docs/DOCUMENTATION.md](doc
 
 ## Important notes
 
-- Teacher codes live in a Google Sheet kept by the owner (use hashed codes). Test and exam answers sit in the question bank, so supervise the Term Exam (see *Known limitations* in the technical documentation).
+- Teacher accounts are built into the app as hashed codes (a private Teachers sheet is planned for next school year). Use long codes and change them each year. Course files are for teachers only. Test and exam answers sit in the question bank, so supervise the Term Exam (see *Known limitations* in the technical documentation).
 - Learner data is minimal and kept mostly on the learner's own device. Read the [Privacy Notice](PRIVACY.md) before using the app with learners.
 - Replace every `[bracketed placeholder]` in `PRIVACY.md` and `TERMS.md` (contacts, retention period), then regenerate `privacy.html` and `terms.html` or edit them to match.
 

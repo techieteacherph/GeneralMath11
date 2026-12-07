@@ -63,8 +63,6 @@ Settings live in the `cfg` object near the top of the script in `index.html` and
 | `lib` | Drive folder with course files | set in file |
 | `key` | Google API key (only needed to list Drive files) | blank |
 | `hook` | Apps Script web-app URL that receives results | deployed `/exec` URL |
-| `tsheet` | Google Sheet ID of the teachers list (superadmin sets teachers there) | owner's teachers sheet |
-| `ttab` | Teachers tab name (blank = first tab) | blank |
 | `btab` | Question bank tab name in the lessons sheet | `Bank` |
 
 To change a default for **everyone**, edit the line starting `const cfg=Object.assign({…` in `index.html`, then commit.
@@ -90,10 +88,10 @@ To change a default for **everyone**, edit the line starting `const cfg=Object.a
 ## 6. Lessons, questions and files
 
 ### 6.1 Lesson list
-The 26 lessons of the Budget of Work (three terms) are built into `index.html` in the array `L`. Each entry holds term, week, domain, title, a topic key for the practice generator and the learning competencies. Lessons are identified as `term-week` (for example `2-5`).
+The 29 lessons of the Budget of Work updated April 17, 2026 (three terms) are built into `index.html` in the array `L`. Each entry holds term, week, domain, title, a topic key for the practice generator and the learning competencies. Lessons are identified as `term-week` (for example `2-5`).
 
 ### 6.2 Google Sheet
-- **First tab** (video links): column A starts with a code matching `T[1-3]W<number>`; any `http(s)` links in the other columns are classified as video (YouTube or other), slides (`.pptx` / Google Slides) or PDF.
+- **First tab** (links): column A starts with a code matching `T[1-3]W<number>`; every `http(s)` link in the other columns is read. If the sheet has a **header row**, the column heading decides the type (a heading with *slide* = slides, *pdf* or *handout* = PDF, *video* or *youtube* = video); columns headed lesson, domain, teacher, status or notes are ignored. Without headings the app guesses by link (YouTube = video, `.pptx` or Google Slides = slides, `.pdf` = PDF, anything else = video). Template: `templates/Links_Slides_PDF_YouTube_TEMPLATE.csv`; see `templates/README_TEMPLATES.md`.
 - **`Lessons` tab** (questions): `Code, Lesson title, Intro, Question, Answer, Unit (optional), Worked solution (optional)`. One row per question. Title and intro are read from the first row of each lesson. A number-looking answer (including `₱`, commas, `%`) is treated as numeric; other answers are compared as text (case-insensitive). `True`/`False` answers show a dropdown.
 - A code matches the **latest lesson whose week is less than or equal** to the code's week.
 - The sheet must be shared **Anyone with the link – Viewer**. It is read through Google's public CSV endpoint; no sign-in is used.
@@ -128,6 +126,10 @@ How the app uses it (Full type only):
 - A week code matches the lesson that starts at or before that week (for example `T2W4` belongs to the *Weeks 3–4* lesson).
 - Choices are shuffled for each learner, except items whose choices say "all of the above", "both A and B" and similar.
 - Auto-generated prerequisite items: Term 1 uses Term 1 weeks 1 to 5; Term 2 uses all of Term 1; Term 3 uses Term 1 weeks 2 to 5 and Term 2 weeks 2, 7, 8, 9 and 10.
+
+### 6.4a Content Collaborators page
+
+A `Collaborators` tab in the lessons sheet (`templates/Collaborators_TEMPLATE.csv`) fills the acknowledgement page. Columns are matched by heading (*photo*, *name*, *school*, *position*, *contrib*). The tab needs a header with a name column and a contributions column; otherwise it is ignored. Up to 24 collaborators are shown; fewer than 5 are filled up with placeholder cards. Drive photo links are converted to thumbnails automatically. The page has a certification statement from the App Admin and a print button. It is reached from the footer link *Content Collaborators* and from the bottom of the Leaderboard, and it does not need a sign-in.
 
 ### 6.4 Answer checking
 Numeric answers are accepted within ±0.2 % (minimum tolerance 0.02). Text answers must match ignoring case.
@@ -172,112 +174,42 @@ Numeric answers are accepted within ±0.2 % (minimum tolerance 0.02). Text answe
 | Nickname | 3–14 letters, numbers, spaces, `.` `-` `_`; unique on the device. |
 | Leaderboard | Top 10 nicknames by XP, from this device plus `leaderboard.json`. |
 
-## 7.3 Teacher accounts (superadmin and teachers)
+## 7.3 Teacher accounts
 
-Teacher sign-in no longer uses one shared code. Accounts live in a **Google Sheet** that the owner (superadmin) controls.
+**Built-in accounts (current).** `index.html` and the Apps Script each carry the same list `BUILTIN`: the SHA-256 hash of each teacher code, a display name and a role (`superadmin` or `teacher`). The superadmin sees everything (including *Teachers* and *Settings*); teachers get class rosters, results, lesson type, open tests and links, for all sections.
 
-**Sheet columns** (any order if there is a header row; matched by name):
+- **Sign-in** is checked inside the app, so it works offline. The typed code is hashed on the device and compared with `BUILTIN`.
+- **Publishing** lesson types and open tests, and loading the teacher list, send only the hash to the Apps Script (`?action=login&h=…`, `POST {type:'modes',h,…}`), which checks it against its own copy of `BUILTIN`. The code itself is never sent.
+- After 15 wrong attempts the script locks sign-in for 10 minutes.
+- **Changing accounts** means editing `BUILTIN` in both files. Ask the owner; the hash of a code is its SHA-256 in lowercase hex.
 
-| Column | Meaning |
-|---|---|
-| Name | Teacher's name |
-| Code | The teacher's personal code, **or its SHA-256 hash** (64 hex characters) |
-| Role | `superadmin` (owner) or `teacher` |
-| Sections | Optional, e.g. `ASSH, ASSH`. Empty = all sections |
-| Active | `Y` or `N` (blank counts as active) |
+**Optional Teachers sheet (planned for next school year).** Set `TEACHERS_SHEET_ID` in the script to a **private** spreadsheet (tab `Teachers`, header `name | code | role | sections | active`). The script reads it as the owner, so it must **never** be shared or published. Rows there are checked after the built-in list and can limit a teacher to certain sections. A header row is required and codes may be plain or hashed.
 
-Without a header row the order is Name, Code, Role, Sections, Active. The sheet must be shared **Anyone with the link – Viewer** so the app can read it.
+**Limits.** The hashes are readable in the page source; short or patterned codes can be guessed offline. Use long codes and change them each school year.
 
-**Roles**
-- **Superadmin:** everything, including *Teachers* (list and add), *Settings*, default lesson type, all sections.
-- **Teacher:** class rosters, results, lesson type and open tests for their own sections, and links. No *Settings* or *Teachers*.
-
-**Adding a teacher.** *Admin → Teachers → Add a teacher* (superadmin). The app creates a hash of the code and the Apps Script adds the row to the sheet; the code is shown once so you can give it to the teacher. If the script is not updated yet, the app shows the row to paste into the sheet by hand. To switch a teacher off, set Active to `N`.
-
-**Use hashes, not plain codes.** A plain code in a sheet that anyone with the link can read can be read by learners too (the sheet ID is in the app). Hashes cannot be turned back into codes, but use long codes (10+ characters) because short ones can be guessed. Plain codes still work so an existing sheet keeps working; replace them with hashes (use *Add a teacher* to make one).
-
-**Publishing needs the same code.** When a teacher taps *Save and publish*, the app sends the teacher's code to the Apps Script over https. The script checks it against the sheet, so there is no separate publish key. Teachers can change only their own sections.
-
-**Locked out?** Fix the sheet sharing and Active column. As a last resort put the SHA-256 hash of an emergency code in the `EMER` constant in `index.html`.
+**Course files folder.** The Drive folder in `cfg.lib` is for teachers. The Course files panel and the Drive file lists inside *View Notes* show only while a teacher is signed in. Learners get content from the sheet (links in the first tab, the `Lessons` and `Bank` tabs).
 
 ## 8. Receiving results in Google Drive (Apps Script)
 
 One-time setup:
 
-1. Open [script.google.com](https://script.google.com), create a project and paste this (replace `YOUR_RESULTS_FOLDER_ID`):
+1. Follow **`docs/SETUP_GUIDE.md`, Part 5** to create the project. The full script is in `apps-script/Code.gs` and is also shown in *Admin → Settings → Apps Script code*. Set `FOLDER_ID` (results folder). Leave `TEACHERS_SHEET_ID` blank until you add a private teachers sheet.
+2. Deploy as **Web app**: *Execute as* **Me**, *Who has access* **Anyone**. Copy the `/exec` URL into the `hook:` value of `index.html`.
+3. After any edit: **Deploy → Manage deployments → Edit → New version**.
 
-```javascript
-// MVTS@11 EXP^2 | Google Apps Script web app
-// Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
-var FOLDER_ID = 'YOUR_RESULTS_FOLDER_ID';             // results folder
-var TEACHERS_SHEET_ID = '16fj3m71es7s4GHOWpjvzQQb85R2YsIKV-C60gVCWsSE';     // teachers sheet (name, code, role, sections, active)
+What the script answers:
 
-function norm_(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
-function hex_(c){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,c,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join(''); }
-function sheet_(){ var ss=SpreadsheetApp.openById(TEACHERS_SHEET_ID); return ss.getSheetByName('Teachers')||ss.getSheets()[0]; }
-function cols_(v){
-  var h=v[0].map(function(x){return String(x).toLowerCase();}), c={};
-  var f=function(){ for(var a=0;a<arguments.length;a++){ for(var i=0;i<h.length;i++){ if(arguments[a].test(h[i])) return i; } } return -1; };
-  c.hd=h.some(function(x){return /code|name|role|hash/.test(x);});
-  if(!c.hd){ c.name=0;c.code=1;c.role=2;c.secs=3;c.on=4; return c; }
-  c.code=f(/hash/,/code/,/pin|pass/); c.name=f(/^(teacher )?name$/,/name/); c.role=f(/role|type|level/); c.secs=f(/section|class/); c.on=f(/active|status|enabled/);
-  if(c.name<0||c.name===c.code) c.name=(c.code===0?1:0);
-  return c;
-}
-function auth_(code){
-  code=String(code||'').trim(); if(!code) return null;
-  var v=sheet_().getDataRange().getValues(), c=cols_(v), h=hex_(code);
-  for(var r=(c.hd?1:0); r<v.length; r++){
-    var cell=String(v[r][c.code]).trim(); if(!cell) continue;
-    var on=c.on<0||!/^(n|no|0|false|inactive|off|disabled)$/i.test(String(v[r][c.on]).trim());
-    if(on&&(cell===code||cell.toLowerCase()===h)){
-      return {role:(c.role>=0&&/super|owner|admin/i.test(String(v[r][c.role])))?'superadmin':'teacher',
-              secs:(c.secs>=0?String(v[r][c.secs]):'').split(/[,; ]+/).map(norm_).filter(function(x){return x;})};
-    }
-  }
-  return null;
-}
-function txt_(t){ return ContentService.createTextOutput(t); }
+| Request | Who | Result |
+|---|---|---|
+| `GET ?action=modes` | anyone | Lesson types and open tests (not sensitive) |
+| `GET ?action=status` | anyone | How many built-in teachers there are and whether the optional teachers sheet is in use (no names or codes). Used by the **Test connection** button |
+| `GET ?action=login&h=HASH` | a teacher | name, role, sections |
+| `GET ?action=teachers&h=HASH` | superadmin | list of teachers (names, roles, sections, status; no codes) |
+| `POST {type:'modes',h,…}` | a teacher | updates lesson types and open tests for their sections |
+| `POST {type:'teacher',h,…}` | superadmin | adds a teacher row to the optional teachers sheet (answers `no sheet` while none is set) |
+| `POST` result record | learner device | saves a result file in the Drive folder |
 
-function doGet(e){
-  if(e&&e.parameter&&e.parameter.action==='modes')
-    return txt_(PropertiesService.getScriptProperties().getProperty('MODES')||'{"default":"A","sections":{},"open":{}}').setMimeType(ContentService.MimeType.JSON);
-  return txt_('ok');
-}
-
-function doPost(e){
-  var d=JSON.parse(e.postData.contents), P=PropertiesService.getScriptProperties();
-  if(d.type==='modes'){                          // teacher publishes lesson type and open tests
-    var a=auth_(d.code); if(!a) return txt_('denied');
-    var cur=JSON.parse(P.getProperty('MODES')||'{"default":"A","sections":{},"open":{}}'), m=d.modes||{};
-    cur.sections=cur.sections||{}; cur.open=cur.open||{};
-    var ok=function(s){ return a.role==='superadmin'||!a.secs.length||a.secs.indexOf(s)>=0; };
-    if(a.role==='superadmin'&&m.default) cur.default=(m.default==='B'?'B':'A');
-    for(var s in (m.sections||{})){ var k=norm_(s); if(!k||!ok(k)) continue; var v=m.sections[s]; if(v==='A'||v==='B') cur.sections[k]=v; else delete cur.sections[k]; }
-    for(var s2 in (m.open||{})){ var k2=norm_(s2); if(!k2||!ok(k2)) continue; cur.open[k2]=(m.open[s2]||[]).filter(function(c){return /^T[1-3](DX|EX)$/.test(c);}); }
-    P.setProperty('MODES',JSON.stringify(cur)); return txt_('ok');
-  }
-  if(d.type==='teacher'){                        // superadmin adds a teacher row
-    var b=auth_(d.code); if(!b||b.role!=='superadmin') return txt_('denied');
-    if(!/^[0-9a-f]{64}$/.test(String(d.hash||''))) return txt_('bad hash');
-    var sh=sheet_(), v2=sh.getDataRange().getValues(), c2=cols_(v2), row=new Array(Math.max(v2[0].length,5)).fill('');
-    row[c2.name]=String(d.name||'').slice(0,60); row[c2.code]=d.hash; if(c2.role>=0) row[c2.role]=(d.role==='superadmin'?'superadmin':'teacher');
-    if(c2.secs>=0) row[c2.secs]=String(d.sections||'').slice(0,80); if(c2.on>=0) row[c2.on]='Y';
-    sh.appendRow(row); return txt_('ok');
-  }
-  DriveApp.getFolderById(FOLDER_ID).createFile(   // learner result
-    'result_'+d.week+'_'+String(d.name).replace(/[^A-Za-z0-9]+/g,'_')+'_'+Date.now()+'.json', JSON.stringify(d));
-  return txt_('ok');
-}
-```
-
-2. Make sure the teachers sheet has your own row as **superadmin** (see 7.3). The script runs as you, so it can read and add rows to that sheet.
-3. **Deploy → New deployment → Web app.** *Execute as:* **Me**. *Who has access:* **Anyone**. Authorize when asked (it asks for Drive and Sheets access), then copy the **Web app URL** (ends in `/exec`).
-4. Paste the URL in *Admin → Settings → Results web-app URL* (or in `cfg.hook`).
-5. **After editing the script:** *Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.* This keeps the same URL.
-6. Test: sign in as superadmin, set a section to **Full**, tick *T2 Diagnostic*, tap **Save and publish**. You should see **Published ✔**. Then add a test teacher under *Teachers*.
-
-Older script versions (results only, or `ADMIN_KEY`) still save results but cannot publish lesson types or add teachers until you replace them with the script above.
+Older scripts keep saving results but cannot publish lesson types or sign teachers in until replaced.
 
 **Record sent for each check-up**
 
@@ -309,7 +241,7 @@ All keys are in the browser's `localStorage` and start with `mvts11_`:
 | `recs` | Check-up result records and whether each was sent |
 | `xp`, `nicks`, `board` | XP, nicknames, imported leaderboard |
 | `modes` | Lesson types (default and per section) received from the web app, or set on the teacher's device |
-| `bank`, `tlocks`, `tprog`, `teachers`, `term` | Question bank, submitted tests, test in progress, last teachers list, selected term |
+| `bank`, `tlocks`, `tprog`, `term` | Question bank, submitted tests, test in progress, last teachers list, selected term |
 | `roster` | Rosters uploaded or loaded on this device |
 | `cfg` | Settings changed on this device |
 | `sp`, `sv`, `packs`, `files`, `vids`, `rvids`, `assign`, `chk`, `sync` | Synced lessons, links and lists |
@@ -343,7 +275,9 @@ Possible improvements: hash the codes in `roster.json`, protect the Apps Script 
 | "No students found" | Check the CSV columns (No., Gender, Last Name, First Name) and that it is saved as CSV. |
 | Sync lessons: "not reachable" | Sheet not shared as *Anyone with the link – Viewer*, wrong Sheet ID, or the `Lessons` tab name differs. |
 | Lesson type or teacher will not publish | Your code is not on the teachers list (or Active = N), the Apps Script is an older version, or it was edited without **New version**. *Saved on this device only* means the web app did not accept it. |
-| Teacher sign-in says the list could not load | The teachers sheet is not shared as *Anyone with the link – Viewer*, or the sheet ID in Settings is wrong. |
+| Opening the `/exec` link shows *ReferenceError: self is not defined* | The app's `sw.js` was pasted into Apps Script. Use `apps-script/Code.gs`, then deploy a **New version**. |
+| Teacher sign-in says it could not reach the web app | The `hook:` address in the app is old, or the script is not deployed for *Anyone*. |
+| Teacher sign-in says the code is not recognized | Wrong code, `active` = N, or `TEACHERS_SHEET_ID` in the script is not the private teachers sheet with a header row. |
 | Tests tab missing | The learner's section is not set to Full, or the app has not been online since you published. |
 | Test says Not open yet | Tick it for that section under *Lesson type* and publish. |
 | Results stay "queued" | Device offline, or the Results web-app URL is missing or wrong. |
@@ -352,7 +286,7 @@ Possible improvements: hash the codes in `roster.json`, protect the Apps Script 
 
 ## 12.1 Before you go live (checklist)
 
-- [ ] Put your own row in the teachers sheet as superadmin; prefer hashed codes.
+- [ ] Create the **private** teachers sheet with your own row as superadmin, and put its ID in the script.
 - [ ] Set your real section label and the Sheet/Drive IDs.
 - [ ] Deploy the new Apps Script and test one check-up end to end.
 - [ ] Upload the Bank tab (see `templates/Bank_Term2_Sample.csv`) and open the tests you want per section.
@@ -373,6 +307,8 @@ Possible improvements: hash the codes in `roster.json`, protect the Apps Script 
 | Version | Notes |
 |---|---|
 | ver00 | Original single-file app with name selection and a long admin form. |
+| Version 3.2 | Lessons updated to the **Budget of Work of April 17, 2026**: Term 1 Week 1 now covers wages **and** percentage change and Week 2 salaries, wages, benefits and deductions; Term 3 Weeks 6, 9 and 10 are now separate lessons (testing hypotheses on means; logical operations and conditional propositions; tautologies, contradictions and truth values). The school name was removed from the app and documents. |
+| Version 3.1 | Header now shows the EXPLAINEXPLORE logo and the title *EXPLAINEXPLORE learning aid \| General Mathematics for Grade 11 SSHS*; the school and DepEd logos were removed; the Budget of Work statement is a small subheader; new **Content Collaborators** acknowledgement page (5 placeholders, `Collaborators` tab). |
 | Version 3 | Renamed **MVTS@11 EXP^2** (owner shown as the techieTeacher name); sample code `11ASSHLASTNAME`; optional nickname on sign-in; animated rewards (Correct, Great, Try again, Incorrect, Top stars) and screen transitions; sticky progress bar with the lesson code (for example T3W1); learners see only their selected term in Lessons and My progress; question **Bank** tab; Full-type **Diagnostic Test** and **Term Exam**; teacher accounts from a Google Sheet with superadmin and teacher roles; Apps Script rewritten to verify teacher codes (no shared key). |
 | Version 2 | **Lesson types:** Packet (default, 20–30 min) and Full (50–60 min, +5 multiple-choice practice items and +5 multiple-choice check-up items); type set per class and published through the Apps Script; answer-format instructions on typed items; answers revealed only after the learner chooses in Full practice; optional *Instructions* column in the lessons sheet. |
 | 2026 update | Simplified Admin panel; Student Code sign-in; multiple section rosters and `roster.json`; Explain Explore logo; installable on iOS, iPad and Android with offline support; Privacy Notice and Terms. |

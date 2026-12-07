@@ -1,7 +1,7 @@
 # Data Privacy Notice
 
 **MVTS@11 EXP^2 (Grade 11 General Mathematics Lab)**
-Molave Vocational Technical School · Sir Neljohn #techieTeacher explainexplore
+App Admin: Sir Neljohn #techieTeacher explainexplore
 Last updated: November 26, 2026
 
 This notice explains what personal information the app collects, why, where it goes, how long it is kept and what your rights are. It is written to follow the **Data Privacy Act of 2012 (Republic Act No. 10173)** and its Implementing Rules and Regulations, and applicable DepEd policies. Learners are minors, so parents and guardians are encouraged to read it too.
@@ -10,7 +10,8 @@ This notice explains what personal information the app collects, why, where it g
 
 | Role | Contact |
 |---|---|
-| Personal Information Controller / Teacher | Sir Neljohn #techieTeacher explainexplore, Molave Vocational Technical School · [email address] |
+| Personal Information Controller | The teacher who uses the app with a class, and that teacher's school ([school name]) · [email address] |
+| App Admin (owner of the app) | Sir Neljohn #techieTeacher explainexplore |
 | School Data Protection Officer | [name] · [email address] |
 
 ## 2. What we collect
@@ -26,7 +27,7 @@ This notice explains what personal information the app collects, why, where it g
 | **Check-up results** (lesson or test, lesson type Packet or Full, score out of 5, 10, 50 or 60, date and time) | Learner's activity | So the teacher can see learning progress |
 | Check-up **answers** and multiple-choice choices | Learner's activity | Kept **only on the learner's device**; not sent to the teacher's Drive |
 
-**Teachers** (name, role, sections and a hashed sign-in code) are listed in a Google Sheet kept by the owner. We do **not** collect addresses, phone numbers, email addresses, photos, location, government ID numbers, health or financial information, and we do not use advertising or analytics tools.
+**Content Collaborators** (full name, school, position, photo and the lessons they contributed to) are shown on an acknowledgement page only with the collaborator's consent. **Teachers** (name, role, sections and a sign-in code) are kept as built-in accounts in the app (stored as one-way hashes of their codes). We do **not** collect addresses, phone numbers, email addresses, photos, location, government ID numbers, health or financial information, and we do not use advertising or analytics tools.
 
 ## 3. Why we use it
 
@@ -82,7 +83,7 @@ The school may keep a score summary in its regular class records under its own p
 - Data is minimal and mostly stays on the learner's device.
 - The website is delivered over HTTPS.
 - Result files go to a private Drive folder.
-- The teacher's Admin panel needs a personal teacher code. Codes are kept in a Google Sheet controlled by the owner and are stored as one-way hashes where possible. Teachers must not share their codes and should lock the panel after use.
+- The teacher's Admin panel needs a personal teacher code. Codes are stored only as one-way hashes, and a code is turned into a hash on the device before anything is sent. Teachers must not share their codes and should lock the panel after use. The Drive folder of course files is for teachers only. Teachers must not share their codes and should lock the panel after use.
 - Teachers should keep their Google and GitHub accounts secured with strong passwords and two-step verification.
 
 No system is perfectly secure. If a personal data breach affecting learners occurs, the school will respond and notify affected persons and the National Privacy Commission as required by law.
@@ -114,4 +115,4 @@ We may update this notice when the app changes. The "Last updated" date will cha
 
 ## 11. Contact
 
-Questions or requests: [email address] · [phone or office] · Molave Vocational Technical School, [address].
+Questions or requests: [email address] · [phone or office] · [school name and address].
