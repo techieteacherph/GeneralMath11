@@ -1,7 +1,7 @@
 # Terms and Conditions
 
-**MVTS@11 EXP^2 (Grade 11 General Mathematics Lab)**
-Molave Vocational Technical School · Sir Neljohn #techieTeacher explainexplore
+**MATH@11 EXP^2 (Grade 11 General Mathematics Lab)**
+SHS Teacher VI· Sir Neljohn #techieTeacher explainexplore
 Last updated: November 26, 2026
 
 Please read these terms before using the app. By signing in or continuing to use it, you agree to them. If you are a minor, a parent or guardian should read them with you.
@@ -43,7 +43,7 @@ You agree **not** to:
 
 ## 6. Content and ownership
 
-- The app, its design, practice problems, lesson material and the **MVTS@11 EXP^2** logo belong to the teacher (Sir Neljohn #techieTeacher explainexplore) unless stated otherwise. All rights reserved.
+- The app, its design, practice problems, lesson material and the **MATH@11 EXP^2** logo belong to the teacher (Sir Neljohn #techieTeacher explainexplore) unless stated otherwise. All rights reserved.
 - DepEd competencies, school names and logos, and third-party videos or documents belong to their owners and are used for educational purposes.
 - You may use the app and its content for your own study. Please do not copy or distribute it beyond that without written permission.
 
@@ -72,4 +72,4 @@ These terms may be updated. The "Last updated" date above shows the current vers
 
 ## 12. Governing law and contact
 
-These terms are governed by the laws of the Republic of the Philippines. Questions: [email address] · Molave Vocational Technical School, [address].
+These terms are governed by the laws of the Republic of the Philippines. Questions: Contact your current School, Math Teacher
