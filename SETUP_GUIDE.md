@@ -1,4 +1,4 @@
-# Setup Guide: make MVTS@11 EXP^2 work, step by step
+# Setup Guide: make MATH@11 EXP^2 work, step by step
 
 Owner: Sir Neljohn #techieTeacher explainexplore
 Time needed: about 60–90 minutes the first time. Do the parts **in order**.
@@ -16,7 +16,7 @@ Learner phone ──► your domain (Cloudflare) ◄── files from GitHub
 
 ## Part 1. Put the files on GitHub
 
-1. Go to github.com and sign in. Click **+ → New repository**. Name it, for example, `mvts11-exp2`. Choose **Private** (Cloudflare can still publish it). Click **Create repository**.
+1. Go to github.com and sign in. Click **+ → New repository**. Name it, for example, `MATH11-exp2`. Choose **Private** (Cloudflare can still publish it). Click **Create repository**.
 2. On the new repository page click **uploading an existing file** (or **Add file → Upload files**).
 3. Drag in **everything** from the folder I gave you, keeping this layout. Files must be at the top level, **not** inside an extra folder:
 
@@ -40,12 +40,12 @@ templates/  (the CSV files)
 1. Go to dash.cloudflare.com. Open **Workers & Pages → Create → Pages → Connect to Git**.
 2. Click **Connect GitHub**, allow access, choose your repository, click **Begin setup**.
 3. Settings:
-   - **Project name:** `mvts11` (any name)
+   - **Project name:** `MATH11` (any name)
    - **Production branch:** `main`
    - **Framework preset:** None
    - **Build command:** leave **empty**
    - **Build output directory:** `/` (or leave empty)
-4. Click **Save and Deploy**. After about a minute you get a test link such as `mvts11.pages.dev`. Open it. You should see the sign-in screen.
+4. Click **Save and Deploy**. After about a minute you get a test link such as `MATH11.pages.dev`. Open it. You should see the sign-in screen.
 5. Add your domain: open the project → **Custom domains → Set up a custom domain**. Type the address, for example `math.explainexplore.<your ending>`. A subdomain is best. Click **Continue** and **Activate domain**.
 6. Wait until the status is **Active** (usually a few minutes). Open the address. The padlock (https) must show.
 
@@ -93,9 +93,9 @@ The app reads this sheet directly. It must be shared so the app can read it.
 
 ## Part 5. Apps Script (receives results, publishes lesson types, adds teachers)
 
-1. In Google Drive create a folder, for example **MVTS results**. Open it and copy the **folder ID** (the text after `/folders/` in the address).
+1. In Google Drive create a folder, for example **MATH results**. Open it and copy the **folder ID** (the text after `/folders/` in the address).
 2. Open script.google.com. Open your existing project (the one with the `/exec` link), or click **New project**.
-3. Delete **all** existing code in the file `Code.gs`. Paste the contents of **`apps-script/Code.gs`** (or Admin → Settings → Apps Script code). Paste **only** this script: do **not** paste `sw.js` or `index.html` here. Check the top of the file reads `// MVTS@11 EXP^2 | Google Apps Script web app`. At the top set:
+3. Delete **all** existing code in the file `Code.gs`. Paste the contents of **`apps-script/Code.gs`** (or Admin → Settings → Apps Script code). Paste **only** this script: do **not** paste `sw.js` or `index.html` here. Check the top of the file reads `// MATH@11 EXP^2 | Google Apps Script web app`. At the top set:
    - `FOLDER_ID` = your folder ID
    - `TEACHERS_SHEET_ID` = your teachers sheet ID
 4. Click **Save**. In the toolbar choose the function **doGet** and click **Run**. A permission window opens: **Review permissions → choose your account → Advanced → Go to (project) (unsafe) → Allow**. (It is your own script. It asks for Drive and Sheets access.)
