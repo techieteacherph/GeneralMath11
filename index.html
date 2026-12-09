@@ -283,7 +283,7 @@ const un=recs.filter(r=>!r.sent).length;return`<div class="panel"><h2>Teacher da
 <button class="p" data-a="csv">Download CSV</button><button class="s" data-a="push">Upload queued results</button><button class="s no-print" data-a="print">Print</button><span class="fb" id="msg"></span></div>`}
 const SCRIPT=`// MATH@11 EXP^2 | Google Apps Script web app (private teachers list)
 // Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone
-var FOLDER_ID = '${cfg.folder}';                       // Drive folder for learner results
+var FOLDER_ID = '1Fqml4cyfqU536CeYmb9nkW-pFx_84E5V';                       // Drive folder for learner results
 var TEACHERS_SHEET_ID = 'https://script.google.com/macros/s/AKfycbzUjEW-1CUjSo9gEOSVhNiowMLI6xsNcvWD3aFx-wyQsm5UogfDgVJKXamTkQklzAi6/exec';   // Optional, next school year: ID of a PRIVATE sheet (name, code, role, sections, active). Leave blank for now.
 // Built-in teacher accounts: SHA-256 hash of the code -> [name, role]. Codes themselves are not stored here.
 var BUILTIN = {
