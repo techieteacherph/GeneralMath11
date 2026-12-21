@@ -796,4 +796,37 @@ addEventListener('appinstalled',()=>shut('never'));
 const hi=$('#howinst');if(hi&&stand)hi.parentElement.classList.add('hidden');
 if(touch&&!stand)setTimeout(()=>show(false),1200)}
 
-</script></body></html>
+</script><script src="cx-transition.js"></script>
+<script>
+/* X transition on the main tabs + check/X marks on answers (inserted; nothing else in this file was changed) */
+(function(){
+  if (!window.CXFX) return;
+  /* 1) main tabs: play the X, run the app's own tab click while the screen is covered */
+  var pass = false;
+  document.addEventListener('click', function(ev){
+    if (pass) return;
+    var b = ev.target.closest && ev.target.closest('#nav [data-a="go"]');
+    if (!b || b.disabled || CXFX.busy) return;
+    if (typeof V !== 'undefined' && V === b.dataset.v) return;
+    ev.stopPropagation(); ev.preventDefault();
+    CXFX.go(function(){
+      pass = true;
+      try { b.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})); } finally { pass = false; }
+    });
+  }, true);
+  /* 2) answers: green check for correct, red X for incorrect / try again (level-ups, daily goal etc. keep their normal popup) */
+  var origReward = window.reward;
+  if (typeof origReward === 'function') {
+    window.reward = function(kind, txt){
+      var r = origReward.apply(this, arguments);
+      var good = (kind === 'ok') || (kind === 'great' && !txt), bad = (kind === 'try' || kind === 'bad');
+      if (good || bad) {
+        document.querySelectorAll('.rw').forEach(function(x){ x.remove(); });
+        CXFX.feedback(good);
+      }
+      return r;
+    };
+  }
+})();
+</script>
+</body></html>
